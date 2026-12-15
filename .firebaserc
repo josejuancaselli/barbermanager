@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "gestorbarberia-46c08"
+  },
+  "targets": {
+    "gestorbarberia-46c08": {
+      "hosting": {
+        "barbermanager": [
+          "barbermanagerlp"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

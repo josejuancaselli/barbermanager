@@ -2,6 +2,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useBusiness } from '../../context/BusinessContext'
 import Icon from '../../components/ui/Icon'
 import BarbersCard from '../barbers/components/BarbersCard'
+import HoursCard from './components/HoursCard'
 import styles from './SettingsPage.module.css'
 
 export default function SettingsPage() {
@@ -23,6 +24,8 @@ export default function SettingsPage() {
           <dd>{user.email}</dd>
         </dl>
       </section>
+
+      <HoursCard />
 
       <BarbersCard />
     </div>

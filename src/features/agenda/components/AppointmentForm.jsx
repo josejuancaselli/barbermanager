@@ -11,7 +11,6 @@ import { fmtTime, parseTime } from '../time'
 import styles from './AppointmentForm.module.css'
 
 const DURATIONS = [15, 30, 45, 60, 75, 90, 105, 120]
-const TIMES = Array.from({ length: 96 }, (_, i) => i * 15)
 
 // Suma el valor actual a las opciones si no está en la lista (turnos con otro horario o duración).
 const withValue = (list, v) => (list.includes(v) ? list : [...list, v].sort((x, y) => x - y))
@@ -38,6 +37,7 @@ export default function AppointmentForm({
   startMin,
   barbers,
   barberId,
+  hours,
   onSaved,
   onCancel,
 }) {
@@ -92,6 +92,10 @@ export default function AppointmentForm({
           .slice(0, 5)
       : []
 
+  // Inicios posibles: desde la apertura hasta 15 min antes del cierre
+  const times = []
+  for (let t = hours.open; t < hours.close; t += 15) times.push(t)
+
   const startNow = parseTime(f.time)
   const dur = Number(f.duration)
 
@@ -139,7 +143,7 @@ export default function AppointmentForm({
       }
       if (a) await updateAppointment(business.id, a.id, data)
       else await createAppointment(business.id, data)
-      onSaved(f.date)
+      onSaved(f.date, data.barberId)
     } catch (err) {
       setSaving(false)
       if (err.clash) {
@@ -281,29 +285,30 @@ export default function AppointmentForm({
         </div>
       </section>
 
+            {barbers.length > 1 && (
+        <section className={styles.sec}>
+          <h3>Barbero</h3>
+          <div className={styles.pick} role="group" aria-label="Barbero">
+            {barbers.map((b) => (
+              <button
+                type="button"
+                key={b.id}
+                style={{ '--bc': b.color }}
+                className={barber === b.id ? styles.on : ''}
+                aria-pressed={barber === b.id}
+                onClick={() => setBarber(b.id)}
+              >
+                <i className={styles.dot} />
+                <span>{b.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className={styles.sec}>
-        <h3>{barbers.length > 1 ? 'Barbero, fecha y horario' : 'Fecha y horario'}</h3>
-        <div className={barbers.length > 1 ? styles.three : styles.two}>
-          {barbers.length > 1 && (
-            <Select
-              lead={
-                <i
-                  className={styles.dot}
-                  style={{ '--bc': barbers.find((b) => b.id === barber)?.color }}
-                />
-              }
-              label="Barbero"
-              value={barber ?? ''}
-              onChange={(v) => setBarber(v || null)}
-            >
-              {barber === null && <option value="">Sin asignar</option>}
-              {barbers.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          )}
+        <h3>Fecha y horario</h3>
+        <div className={styles.two}>
           <div className={styles.control}>
             <Icon name="calendar" />
             <input
@@ -320,7 +325,7 @@ export default function AppointmentForm({
             value={startNow}
             onChange={(v) => set('time', fmtTime(Number(v)))}
           >
-            {withValue(TIMES, startNow).map((t) => (
+            {withValue(times, startNow).map((t) => (
               <option key={t} value={t}>
                 {fmtTime(t)}
               </option>

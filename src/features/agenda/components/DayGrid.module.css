@@ -148,3 +148,10 @@
   background: var(--danger);
   pointer-events: none;
 }
+
+/* En celular hay una sola columna: el color del barbero va más marcado */
+@media (max-width: 720px) {
+  .tinted {
+    background-color: color-mix(in srgb, var(--bc) 10%, #fff);
+  }
+}

@@ -1,0 +1,7 @@
+-calendario en editar turno
+- horas en editar turno
+- poner horario de apertura en configuracion y que de ahi se chupe la data para los horarios del mdoal de turnos
+- tamaño del font en mobile para la genda de turnos, es muy grande ahora
+- generar en la barra lateral el contacto a soporte
+-armar un tutorial para cada pagina, que se puede activar en configuracion o desactivar
+-armar footer

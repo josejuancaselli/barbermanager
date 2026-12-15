@@ -67,7 +67,7 @@ export default function DayGrid({
               </div>
             )}
             <div
-              className={`${styles.body} ${single ? '' : styles.tinted}`}
+              className={`${styles.body} ${c.color ? styles.tinted : ''}`}
               style={{ height: total, '--hour': `${HOUR}px` }}
               onClick={(e) => onBodyClick(e, c.id)}
             >

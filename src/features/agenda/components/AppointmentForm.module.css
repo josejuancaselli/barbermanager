@@ -341,6 +341,39 @@ textarea.input {
   border-top: 1px solid var(--card-border);
 }
 
+/* Barbero */
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pick button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pick button:hover {
+  background: var(--panel);
+}
+
+.pick button.on {
+  border-color: var(--bc, var(--accent));
+  background: color-mix(in srgb, var(--bc, var(--accent)) 14%, #fff);
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
   .service {
     grid-template-columns: 1fr 1fr;

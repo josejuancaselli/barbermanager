@@ -3,6 +3,7 @@ import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
+import { DEFAULT_HOURS, getHours } from '../settings/api'
 import { deleteAppointment, listByRange } from './api'
 import { addDays, dayLabel, rangeLabel, toDateStr, weekStart } from './time'
 import AppointmentDetail from './components/AppointmentDetail'
@@ -11,28 +12,30 @@ import DayGrid from './components/DayGrid'
 import WeekGrid from './components/WeekGrid'
 import styles from './AgendaPage.module.css'
 
-const RANGE_START = 8
-const RANGE_END = 22
+const MOBILE = '(max-width: 720px)' // mismo corte que AgendaPage.module.css
 
-const defaultStart = (date) => {
+const defaultStart = (date, { open, close }) => {
   const now = new Date()
-  if (date !== toDateStr(now)) return 9 * 60
+  if (date !== toDateStr(now)) return open
   const next = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15
-  return Math.min(Math.max(next, RANGE_START * 60), RANGE_END * 60 - 30)
+  return Math.min(Math.max(next, open), close - 30)
 }
 
 export default function AgendaPage() {
   const { business } = useBusiness()
   const [date, setDate] = useState(() => toDateStr(new Date()))
   const [view, setView] = useState('day')
-  const [barber, setBarber] = useState('all')
+  const [barber, setBarber] = useState('all') // filtro de escritorio
+  const [mobileBarber, setMobileBarber] = useState(null) // barbero elegido en celular
   const [barbers, setBarbers] = useState([])
+  const [hours, setHours] = useState(DEFAULT_HOURS)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [slot, setSlot] = useState(null)
   const [selected, setSelected] = useState(null)
   const [editing, setEditing] = useState(false)
   const [tick, setTick] = useState(0)
+  const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE).matches)
 
   const week = view === 'week'
   const from = week ? weekStart(date) : date
@@ -41,7 +44,15 @@ export default function AgendaPage() {
   const isCurrent = week ? weekStart(today) === from : date === today
 
   useEffect(() => {
+    const mq = window.matchMedia(MOBILE)
+    const onChange = (e) => setMobile(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
     listBarbers(business.id).then(setBarbers)
+    getHours(business.id).then(setHours)
   }, [business.id])
 
   useEffect(() => {
@@ -62,16 +73,29 @@ export default function AgendaPage() {
   const multi = activeBarbers.length > 1
   const colorOf = (id) => barbers.find((b) => b.id === id)?.color
 
-  const visible = items.filter((i) => barber === 'all' || i.barberId === barber)
+  // En celular se muestra un solo barbero: estos son los que se pueden elegir.
+  let tabs = []
+  if (mobile && multi) {
+    tabs = barbers.filter((b) => b.active || items.some((i) => i.barberId === b.id))
+    if (items.some((i) => !i.barberId)) {
+      tabs.push({ id: 'none', name: 'Sin asignar', color: '#9a98b3' })
+    }
+  }
+  const tab = tabs.find((t) => t.id === mobileBarber) ?? tabs[0]
+  const current = tab ? tab.id : barber
+
+  const visible = items.filter((i) => current === 'all' || (i.barberId ?? 'none') === current)
 
   let columns = [{ id: null }]
-  if (multi) {
+  if (tab) {
+    columns = [{ id: tab.id === 'none' ? null : tab.id, color: tab.color }]
+  } else if (multi) {
     const shown =
-      barber === 'all'
+      current === 'all'
         ? barbers.filter((b) => b.active || visible.some((i) => i.barberId === b.id))
-        : barbers.filter((b) => b.id === barber)
+        : barbers.filter((b) => b.id === current)
     columns = shown.map((b) => ({ id: b.id, name: b.name, color: b.color }))
-    if (barber === 'all' && visible.some((i) => !i.barberId)) {
+    if (current === 'all' && visible.some((i) => !i.barberId)) {
       columns.push({ id: null, name: 'Sin asignar', color: '#9a98b3' })
     }
   }
@@ -83,13 +107,13 @@ export default function AgendaPage() {
     setEditing(false)
   }
 
-  const onSaved = (savedDate) => {
+  const onSaved = (savedDate, savedBarber) => {
+    if (mobile && savedBarber) setMobileBarber(savedBarber)
     setSlot(null)
     closeSelected()
     setDate(savedDate)
     refresh()
   }
-
 
   const remove = async (a) => {
     await deleteAppointment(business.id, a.id)
@@ -143,17 +167,14 @@ export default function AgendaPage() {
           )}
         </div>
 
-        {multi && (
+        {tabs.length > 0 && (
           <div className={styles.chipsRow} role="group" aria-label="Barbero">
-            <button className={barber === 'all' ? styles.on : ''} onClick={() => setBarber('all')}>
-              Todos
-            </button>
-            {activeBarbers.map((b) => (
+            {tabs.map((b) => (
               <button
                 key={b.id}
                 style={{ '--bc': b.color }}
-                className={barber === b.id ? styles.on : ''}
-                onClick={() => setBarber(b.id)}
+                className={current === b.id ? styles.on : ''}
+                onClick={() => setMobileBarber(b.id)}
               >
                 <i />
                 {b.name}
@@ -174,7 +195,7 @@ export default function AgendaPage() {
           <button
             className={`${styles.ctl} ${styles.primary} ${styles.newBtn}`}
             aria-label="Nuevo turno"
-            onClick={() => setSlot({ startMin: defaultStart(date) })}
+            onClick={() => setSlot({ startMin: defaultStart(date, hours), barberId: tab?.id })}
           >
             <Icon name="plus" size={20} />
             <span className={styles.newTxt}>Nuevo turno</span>
@@ -199,8 +220,8 @@ export default function AgendaPage() {
           date={date}
           items={visible}
           loading={loading}
-          rangeStart={RANGE_START}
-          rangeEnd={RANGE_END}
+          rangeStart={hours.open / 60}
+          rangeEnd={hours.close / 60}
           columns={columns}
           colorOf={colorOf}
           onSlot={(startMin, barberId) => setSlot({ startMin, barberId })}
@@ -215,6 +236,7 @@ export default function AgendaPage() {
             startMin={slot.startMin}
             barbers={activeBarbers}
             barberId={slot.barberId}
+            hours={hours}
             onSaved={onSaved}
             onCancel={() => setSlot(null)}
           />
@@ -227,7 +249,6 @@ export default function AgendaPage() {
             appointment={selected}
             color={colorOf(selected.barberId)}
             onEdit={() => setEditing(true)}
-            
             onDelete={() => remove(selected)}
           />
         </Modal>
@@ -238,6 +259,7 @@ export default function AgendaPage() {
           <AppointmentForm
             appointment={selected}
             barbers={barbers.filter((b) => b.active || b.id === selected.barberId)}
+            hours={hours}
             onSaved={onSaved}
             onCancel={() => setEditing(false)}
           />
