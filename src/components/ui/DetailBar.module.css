@@ -1,0 +1,44 @@
+.bar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 76px;
+    padding: 0 8px 16px;
+    background: var(--side);
+    color: #fff;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 16px;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+  }
+
+  .back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+}

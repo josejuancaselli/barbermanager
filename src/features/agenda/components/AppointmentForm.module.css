@@ -1,0 +1,335 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sec h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* ---- Campos ---- */
+
+.field {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.field input,
+.plain,
+.search,
+.money {
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field input,
+.plain {
+  width: 100%;
+  padding: 0 12px;
+}
+
+.field input:focus,
+.plain:focus,
+.search:focus-within,
+.money:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.search,
+.money {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.search svg {
+  color: var(--muted);
+}
+
+.search input,
+.money input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+
+.field .money input:focus,
+.field .search input:focus {
+  outline: none;
+}
+
+.money b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.price {
+  flex: 0 0 150px;
+}
+
+/* ---- Cliente ---- */
+
+.picked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.picked div {
+  flex: 1;
+  min-width: 0;
+}
+
+.picked strong,
+.picked span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picked strong {
+  color: var(--ink);
+}
+
+.picked span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.picked button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.picked button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list button:hover {
+  background: var(--panel);
+}
+
+.list span {
+  flex: 1;
+}
+
+.list small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+/* ---- Servicio y barbero ---- */
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pick button,
+.dur button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pick button small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.pick button:hover,
+.dur button:hover {
+  background: var(--panel);
+}
+
+.pick button.on,
+.dur button.on {
+  border-color: var(--bc, var(--accent));
+  background: color-mix(in srgb, var(--bc, var(--accent)) 14%, #fff);
+  font-weight: 600;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bc);
+}
+
+/* ---- Horario ---- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.dur {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dur button {
+  justify-content: center;
+  min-width: 48px;
+  padding: 0 12px;
+}
+
+.min {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.min input {
+  width: 64px;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.end b {
+  color: var(--ink);
+}
+
+/* ---- Pie ---- */
+
+.error {
+  margin: -8px 0 0;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-border);
+}
+
+@media (max-width: 720px) {
+  .price {
+    flex-basis: 120px;
+  }
+}

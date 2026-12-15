@@ -1,0 +1,64 @@
+import { STATUS_LABEL, normalizeStatus } from '../status'
+import { addDays, dayNum, dayShort, fmtTime, toDateStr } from '../time'
+import styles from './WeekGrid.module.css'
+
+const MAX = 4
+
+export default function WeekGrid({ start, items, barbers, loading, onDay, onSelect }) {
+  const today = toDateStr(new Date())
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+  const colorOf = (id) => barbers.find((b) => b.id === id)?.color
+
+  return (
+    <div className={`${styles.week} ${loading ? styles.loading : ''}`}>
+      {days.map((d) => {
+        const list = items.filter((i) => i.date === d)
+        return (
+          <div key={d} className={`${styles.day} ${d === today ? styles.today : ''}`}>
+            <button className={styles.head} onClick={() => onDay(d)}>
+              <span>{dayShort(d)}</span>
+              <b>{dayNum(d)}</b>
+              <small>
+                {list.length ? `${list.length} turno${list.length > 1 ? 's' : ''}` : 'Sin turnos'}
+              </small>
+            </button>
+
+            {list.slice(0, MAX).map((a) => {
+              const status = normalizeStatus(a.status)
+              return (
+                <button
+                  key={a.id}
+                  className={styles.item}
+                  style={{ '--bc': colorOf(a.barberId) }}
+                  onClick={() => onSelect(a)}
+                >
+                  <span className={styles.top}>
+                    <span>{fmtTime(a.startMin)}</span>
+                    {status !== 'scheduled' && (
+                      <span className={`${styles.tag} ${styles[status]}`}>{STATUS_LABEL[status]}</span>
+                    )}
+                  </span>
+                  <strong>{a.clientName || 'Sin nombre'}</strong>
+                  <span className={styles.sv}>
+                    <em>{a.serviceName || 'Sin servicio'}</em>
+                    {a.barberName && (
+                      <i style={{ background: colorOf(a.barberId) }} title={a.barberName}>
+                        {a.barberName[0]}
+                      </i>
+                    )}
+                  </span>
+                </button>
+              )
+            })}
+
+            {list.length > MAX && (
+              <button className={styles.more} onClick={() => onDay(d)}>
+                +{list.length - MAX} ver más
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

@@ -1,0 +1,24 @@
+:root {
+  --side: #15132b;
+  --side-hover: #221f42;
+  --side-text: #bdbad9;
+  --bg: #f5f5fa;
+  --surface: #ffffff;
+  --line: #e6e5ef;
+  --card-border: #ecebf5;
+  --card-shadow: 0 1px 4px rgba(27, 26, 46, 0.04);
+  --panel: #f4f2fe;
+  --panel-line: #dcd7f7;
+  --ink: #1b1a2e;
+  --muted: #5e5c78;
+  --accent: #5b4bdb;
+  --accent-soft: #dedafb;
+  --accent-ink: #2a2170;
+  --warn-bg: #ffe9b8;
+  --warn-ink: #5a3a00;
+  --danger: #c8323a;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-head: 'Space Grotesk', sans-serif;
+}

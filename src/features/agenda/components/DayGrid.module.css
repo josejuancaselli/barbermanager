@@ -1,0 +1,150 @@
+.grid {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: 16px 12px 16px 0;
+  transition: opacity 0.15s;
+}
+
+.loading {
+  opacity: 0.5;
+}
+
+.labels {
+  position: relative;
+}
+
+.hour {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.cols {
+  display: flex;
+  min-width: 0;
+}
+
+.col {
+  flex: 1 1 0;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bc) 16%, #fff);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.head i {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bc);
+}
+
+.body {
+  position: relative;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0,
+    var(--line) 1px,
+    transparent 1px,
+    transparent var(--hour)
+  );
+}
+
+.tinted {
+  background-color: color-mix(in srgb, var(--bc) 4%, #fff);
+}
+
+.half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--muted) 22%, #fff);
+  pointer-events: none;
+}
+
+.block {
+  --bc: var(--accent);
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--bc) 50%, #fff);
+  border-left: 4px solid var(--bc);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bc) 22%, #fff);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.block span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.block strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Turnos cortos (15 min): todo en una sola línea */
+.compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+}
+
+.compact strong {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.compact span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.completed {
+  opacity: 0.55;
+}
+
+.now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--danger);
+  pointer-events: none;
+}
