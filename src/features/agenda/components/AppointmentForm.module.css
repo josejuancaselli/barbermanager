@@ -1,7 +1,9 @@
+/* Secciones numeradas */
 .form {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
+  counter-reset: sec;
 }
 
 .sec {
@@ -11,107 +13,231 @@
 }
 
 .sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
-  color: var(--ink);
-  font-family: var(--font-head);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  text-decoration: underline;
+  font-size: 1rem;
 }
 
-.hint {
-  margin: 0;
-  color: var(--muted);
+.sec h3::before {
+  counter-increment: sec;
+  content: counter(sec);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
   font-size: 0.8125rem;
 }
 
-/* ---- Campos ---- */
-
-.field {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field > span {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.field input,
-.plain,
-.search,
-.money {
-  height: 44px;
+/* Campos */
+.control,
+.input,
+.stat {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
-  font: inherit;
 }
 
-.field input,
-.plain {
-  width: 100%;
-  padding: 0 12px;
-}
-
-.field input:focus,
-.plain:focus,
-.search:focus-within,
-.money:focus-within {
+.control:focus-within,
+.input:focus,
+.stat:focus-within {
   border-color: var(--accent);
   outline: 2px solid var(--accent-soft);
 }
 
-.search,
-.money {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-}
-
-.search svg {
-  color: var(--muted);
-}
-
-.search input,
-.money input {
-  flex: 1;
+.control {
+  position: relative;
   min-width: 0;
+  height: 52px;
+}
+
+/* Icono a la izquierda y flecha a la derecha, sin tapar el clic */
+.control > svg,
+.control > .dot {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.control > svg:first-child,
+.control > .dot {
+  left: 16px;
+}
+
+.control > svg:last-child:not(:first-child) {
+  right: 14px;
+}
+
+.control input,
+.control select {
+  appearance: none;
+  width: 100%;
   height: 100%;
-  padding: 0;
+  padding: 0 36px 0 48px;
   border: 0;
+  border-radius: 10px;
+  outline: none;
   background: none;
-  outline: none;
-  font: inherit;
   color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.field .money input:focus,
-.field .search input:focus {
-  outline: none;
+.control input:not([type='date']) {
+  cursor: text;
 }
 
-.money b {
-  color: var(--muted);
-  font-weight: 600;
+/* El calendario se abre con clic en cualquier parte del campo */
+.control input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  cursor: pointer;
 }
 
-.row {
-  display: flex;
+.dot {
+  width: 12px;
+  height: 12px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--bc, var(--muted));
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  font: inherit;
+}
+
+textarea.input {
+  padding: 14px;
+  resize: vertical;
+}
+
+.two,
+.three,
+.service {
+  display: grid;
   gap: 12px;
 }
 
-.price {
-  flex: 0 0 150px;
+.two {
+  grid-template-columns: 1fr 1fr;
 }
 
-/* ---- Cliente ---- */
+.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.service {
+  grid-template-columns: 1fr 140px 140px;
+}
+
+.service .control {
+  height: 62px;
+}
+
+/* Cajas de duración y precio */
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 62px;
+  padding: 0 10px;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.stat > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stat select,
+.money input {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: 700 0.9375rem var(--font-body);
+  cursor: pointer;
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.money {
+  display: flex;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.money input {
+  width: 70px;
+  cursor: text;
+}
+
+/* Cliente */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font: 600 0.9375rem var(--font-body);
+  cursor: pointer;
+}
+
+.add:hover {
+  background: var(--panel);
+}
+
+.link {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 0.875rem var(--font-body);
+  cursor: pointer;
+}
 
 .picked {
   display: flex;
@@ -123,36 +249,33 @@
   background: var(--panel);
 }
 
-.picked div {
+.who {
   flex: 1;
   min-width: 0;
 }
 
-.picked strong,
-.picked span {
+.who strong,
+.who span {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.picked strong {
-  color: var(--ink);
-}
-
-.picked span {
+.who span {
   color: var(--muted);
   font-size: 0.8125rem;
 }
 
 .picked button {
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
   border: 0;
   border-radius: 8px;
   background: none;
   color: var(--muted);
-  font-size: 1.25rem;
   cursor: pointer;
 }
 
@@ -167,7 +290,6 @@
   list-style: none;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
   box-shadow: var(--card-shadow);
 }
 
@@ -194,126 +316,17 @@
   flex: 1;
 }
 
-.list small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  font-size: 0.875rem;
-}
-
-/* ---- Servicio y barbero ---- */
-
-.pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.pick button,
-.dur button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.pick button small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.pick button:hover,
-.dur button:hover {
-  background: var(--panel);
-}
-
-.pick button.on,
-.dur button.on {
-  border-color: var(--bc, var(--accent));
-  background: color-mix(in srgb, var(--bc, var(--accent)) 14%, #fff);
-  font-weight: 600;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--bc);
-}
-
-/* ---- Horario ---- */
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border-radius: var(--radius);
-  background: var(--bg);
-}
-
-.dur {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.dur button {
-  justify-content: center;
-  min-width: 48px;
-  padding: 0 12px;
-}
-
-.min {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.list small,
+.hint {
   color: var(--muted);
   font-size: 0.8125rem;
 }
 
-.min input {
-  width: 64px;
-  height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  text-align: center;
-}
-
-.end {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.hint {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
 }
 
-.end b {
-  color: var(--ink);
-}
-
-/* ---- Pie ---- */
-
+/* Pie */
 .error {
   margin: -8px 0 0;
   color: var(--danger);
@@ -323,14 +336,35 @@
 .foot {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 12px;
   padding-top: 16px;
   border-top: 1px solid var(--card-border);
 }
 
-@media (max-width: 720px) {
-  .price {
-    flex-basis: 120px;
+@media (max-width: 600px) {
+  .service {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .service .control,
+  .three > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .two,
+  .three {
+    grid-template-columns: 1.25fr 1fr;
+  }
+
+  .control input[type='date'] {
+    padding: 0 26px 0 42px;
+  }
+
+  .control input[type='date'] ~ svg:last-child {
+    right: 6px;
+  }
+
+  .control > svg:first-child {
+    left: 14px;
   }
 }
-/**/

@@ -19,6 +19,10 @@ const PATHS = {
   tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  close: 'M6 6l12 12M18 6 6 18',
+  calendarPlus: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5',
+  userPlus: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6',
+  chevronDown: 'm5 9 7 7 7-7',
 }
 
 export default function Icon({ name, size = 20 }) {

@@ -94,53 +94,7 @@
     background: var(--bc, var(--accent));
 }
 
-.main {
-    display: flex;
-    gap: 8px;
-}
 
-.grow {
-    flex: 1;
-}
-
-.more {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding-top: 12px;
-    border-top: 1px solid var(--card-border);
-}
-
-.link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.link:hover {
-    background: var(--panel);
-    color: var(--ink);
-}
-
-.danger {
-    margin-left: auto;
-    color: var(--danger);
-}
-
-.danger:hover {
-    background: #fdecee;
-    color: var(--danger);
-}
 
 .confirm {
     display: flex;
@@ -169,8 +123,10 @@
     font-size: 0.875rem;
 }
 
-@media (max-width: 720px) {
-    .link {
-        height: 44px;
-    }
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-border);
 }

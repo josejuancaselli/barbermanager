@@ -19,7 +19,49 @@
   border-radius: var(--radius-lg);
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
 .title {
-  margin: 0 0 16px;
+  flex: 1;
+  margin: 0;
   font-size: 20px;
+}
+
+.head > svg {
+  color: var(--accent);
+}
+
+.wide {
+  max-width: 640px;
+}
+
+.wide .head {
+  margin: 0 -24px 20px;
+  padding: 0 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wide .title {
+  font-size: 24px;
+}
+
+.close {
+  display: flex;
+  padding: 8px;
+  margin: -8px -8px -8px 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--line);
+  color: var(--ink);
 }

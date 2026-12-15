@@ -7,7 +7,7 @@ import { STATUS_LABEL, normalizeStatus } from '../status'
 import { dayLabel, fmtTime } from '../time'
 import styles from './AppointmentDetail.module.css'
 
-export default function AppointmentDetail({ appointment: a, color, onStatus, onDelete }) {
+export default function AppointmentDetail({ appointment: a, color, onEdit, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -89,46 +89,16 @@ export default function AppointmentDetail({ appointment: a, color, onStatus, onD
           </div>
         </div>
       ) : (
-        <>
-          {status === 'scheduled' && (
-            <div className={styles.main}>
-              <Button
-                primary
-                className={styles.grow}
-                onClick={() => run(() => onStatus('completed'))}
-                disabled={busy}
-              >
-                Completar
-              </Button>
-            </div>
-          )}
-
-          <div className={styles.more}>
-            {status === 'scheduled' && (
-              <>
-                <button className={styles.link} onClick={() => run(() => onStatus('no_show'))} disabled={busy}>
-                  Ausente
-                </button>
-                <button className={styles.link} onClick={() => run(() => onStatus('cancelled'))} disabled={busy}>
-                  Cancelar turno
-                </button>
-              </>
-            )}
-            {status === 'completed' && (
-              <button className={styles.link} onClick={() => run(() => onStatus('scheduled'))} disabled={busy}>
-                Volver a agendado
-              </button>
-            )}
-            <button
-              className={`${styles.link} ${styles.danger}`}
-              onClick={() => setConfirmDelete(true)}
-              disabled={busy}
-            >
-              <Icon name="trash" size={16} />
-              Eliminar
-            </button>
-          </div>
-        </>
+        <div className={styles.actions}>
+          <Button onClick={onEdit} disabled={busy}>
+            <Icon name="pencil" size={16} />
+            Editar
+          </Button>
+          <Button danger onClick={() => setConfirmDelete(true)} disabled={busy}>
+            <Icon name="trash" size={16} />
+            Eliminar
+          </Button>
+        </div>
       )}
     </div>
   )

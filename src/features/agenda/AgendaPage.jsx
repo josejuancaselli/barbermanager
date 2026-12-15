@@ -3,7 +3,7 @@ import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
-import { deleteAppointment, isActive, listByRange, updateAppointment } from './api'
+import { deleteAppointment, listByRange } from './api'
 import { addDays, dayLabel, rangeLabel, toDateStr, weekStart } from './time'
 import AppointmentDetail from './components/AppointmentDetail'
 import AppointmentForm from './components/AppointmentForm'
@@ -31,6 +31,7 @@ export default function AgendaPage() {
   const [loading, setLoading] = useState(true)
   const [slot, setSlot] = useState(null)
   const [selected, setSelected] = useState(null)
+  const [editing, setEditing] = useState(false)
   const [tick, setTick] = useState(0)
 
   const week = view === 'week'
@@ -61,9 +62,7 @@ export default function AgendaPage() {
   const multi = activeBarbers.length > 1
   const colorOf = (id) => barbers.find((b) => b.id === id)?.color
 
-  const visible = items
-    .filter(isActive)
-    .filter((i) => barber === 'all' || i.barberId === barber)
+  const visible = items.filter((i) => barber === 'all' || i.barberId === barber)
 
   let columns = [{ id: null }]
   if (multi) {
@@ -79,17 +78,18 @@ export default function AgendaPage() {
 
   const refresh = () => setTick((t) => t + 1)
 
+  const closeSelected = () => {
+    setSelected(null)
+    setEditing(false)
+  }
+
   const onSaved = (savedDate) => {
     setSlot(null)
+    closeSelected()
     setDate(savedDate)
     refresh()
   }
 
-  const changeStatus = async (a, status) => {
-    await updateAppointment(business.id, a.id, { status })
-    setSelected(null)
-    refresh()
-  }
 
   const remove = async (a) => {
     await deleteAppointment(business.id, a.id)
@@ -209,7 +209,7 @@ export default function AgendaPage() {
       )}
 
       {slot && (
-        <Modal title="Nuevo turno" onClose={() => setSlot(null)}>
+        <Modal title="Crear turno" icon="calendarPlus" wide onClose={() => setSlot(null)}>
           <AppointmentForm
             date={date}
             startMin={slot.startMin}
@@ -221,13 +221,25 @@ export default function AgendaPage() {
         </Modal>
       )}
 
-      {selected && (
-        <Modal title="Turno" onClose={() => setSelected(null)}>
+      {selected && !editing && (
+        <Modal title="Turno" onClose={closeSelected}>
           <AppointmentDetail
             appointment={selected}
             color={colorOf(selected.barberId)}
-            onStatus={(status) => changeStatus(selected, status)}
+            onEdit={() => setEditing(true)}
+            
             onDelete={() => remove(selected)}
+          />
+        </Modal>
+      )}
+
+      {selected && editing && (
+        <Modal title="Editar turno" icon="calendar" wide onClose={closeSelected}>
+          <AppointmentForm
+            appointment={selected}
+            barbers={barbers.filter((b) => b.active || b.id === selected.barberId)}
+            onSaved={onSaved}
+            onCancel={() => setEditing(false)}
           />
         </Modal>
       )}

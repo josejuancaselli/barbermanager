@@ -25,15 +25,14 @@ export async function listByRange(businessId, from, to) {
 
 export const listByDate = (businessId, date) => listByRange(businessId, date, date)
 
-// Un turno cancelado o ausente no ocupa el horario.
-export const isActive = (a) => a.status !== 'cancelled' && a.status !== 'no_show'
+
 
 // Lanza un error con `clash` si el horario pisa otro turno del mismo barbero.
-export async function checkOverlap(businessId, date, startMin, endMin, barberId = null) {
+export async function checkOverlap(businessId, date, startMin, endMin, barberId = null, excludeId) {
   const day = await listByDate(businessId, date)
   const clash = day.find(
     (a) =>
-      isActive(a) &&
+      a.id !== excludeId &&
       (a.barberId ?? null) === barberId &&
       a.startMin < endMin &&
       startMin < a.endMin
