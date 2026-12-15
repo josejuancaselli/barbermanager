@@ -9,6 +9,8 @@ import { addDays, dayLabel, rangeLabel, toDateStr, weekStart } from './time'
 import AppointmentDetail from './components/AppointmentDetail'
 import AppointmentForm from './components/AppointmentForm'
 import DayGrid from './components/DayGrid'
+import ExpressForm from './components/ExpressForm'
+import NewChooser from './components/NewChooser'
 import WeekGrid from './components/WeekGrid'
 import styles from './AgendaPage.module.css'
 
@@ -32,6 +34,8 @@ export default function AgendaPage() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [slot, setSlot] = useState(null)
+  const [express, setExpress] = useState(false)
+  const [chooser, setChooser] = useState(false)
   const [selected, setSelected] = useState(null)
   const [editing, setEditing] = useState(false)
   const [tick, setTick] = useState(0)
@@ -110,6 +114,8 @@ export default function AgendaPage() {
   const onSaved = (savedDate, savedBarber) => {
     if (mobile && savedBarber) setMobileBarber(savedBarber)
     setSlot(null)
+    setExpress(false)
+    setChooser(false)
     closeSelected()
     setDate(savedDate)
     refresh()
@@ -122,6 +128,11 @@ export default function AgendaPage() {
   }
 
   const step = week ? 7 : 1
+
+  const openSchedule = () => {
+    setChooser(false)
+    setSlot({ startMin: defaultStart(date, hours), barberId: tab?.id })
+  }
 
   return (
     <div className={styles.page}>
@@ -192,10 +203,14 @@ export default function AgendaPage() {
               Semana
             </button>
           </div>
+                    <button className={`${styles.ctl} ${styles.soft}`} onClick={() => setExpress(true)}>
+            <Icon name="bolt" size={18} />
+            Turno express
+          </button>
           <button
             className={`${styles.ctl} ${styles.primary} ${styles.newBtn}`}
             aria-label="Nuevo turno"
-            onClick={() => setSlot({ startMin: defaultStart(date, hours), barberId: tab?.id })}
+            onClick={() => (mobile ? setChooser(true) : openSchedule())}
           >
             <Icon name="plus" size={20} />
             <span className={styles.newTxt}>Nuevo turno</span>
@@ -239,6 +254,40 @@ export default function AgendaPage() {
             hours={hours}
             onSaved={onSaved}
             onCancel={() => setSlot(null)}
+          />
+        </Modal>
+      )}
+
+      {chooser && (
+        <Modal
+          sheet
+          title="¿Cómo querés cargar el turno?"
+          subtitle="Seleccioná la modalidad que mejor se adapte al cliente"
+          onClose={() => setChooser(false)}
+        >
+          <NewChooser
+            onExpress={() => {
+              setChooser(false)
+              setExpress(true)
+            }}
+            onSchedule={openSchedule}
+          />
+        </Modal>
+      )}
+
+      {express && (
+        <Modal
+          sheet
+          title="Turno express"
+          subtitle="Registrar corte al paso ahora mismo"
+          icon="bolt"
+          onClose={() => setExpress(false)}
+        >
+          <ExpressForm
+            barbers={activeBarbers}
+            barberId={tab ? tab.id : barber}
+            onSaved={onSaved}
+            onCancel={() => setExpress(false)}
           />
         </Modal>
       )}

@@ -42,14 +42,13 @@ export async function checkOverlap(businessId, date, startMin, endMin, barberId 
 
 export const createAppointment = (businessId, data) =>
   addDoc(col(businessId), {
-    ...data,
     status: 'scheduled',
     paymentStatus: 'pending',
     paidAmount: 0,
     type: 'appointment',
+    ...data, // `type: 'express'` pisa el valor por defecto
     createdAt: serverTimestamp(),
   })
-
 export const updateAppointment = (businessId, id, data) => updateDoc(ref(businessId, id), data)
 
 export const deleteAppointment = (businessId, id) => deleteDoc(ref(businessId, id))

@@ -129,6 +129,28 @@
   font-weight: 600;
 }
 
+/* Botón flotante "Turno express" (escritorio) */
+.soft {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 20;
+  height: 48px;
+  padding: 0 22px;
+  border-color: var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(91, 75, 219, 0.4);
+}
+
+.soft:hover {
+  background: var(--accent);
+  filter: brightness(0.94);
+}
+
 .primary:hover {
   background: var(--accent);
   filter: brightness(0.94);
@@ -234,7 +256,8 @@
     box-shadow: 0 6px 16px rgba(91, 75, 219, 0.4);
   }
 
-  .newTxt {
+  .newTxt,
+  .soft {
     display: none;
   }
 }
