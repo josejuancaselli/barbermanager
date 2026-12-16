@@ -1,7 +1,7 @@
 import Button from '../../../components/ui/Button'
 import DetailBar from '../../../components/ui/DetailBar'
 import Icon from '../../../components/ui/Icon'
-import { formatMoney } from '../../../utils/format'
+import { formatDuration, formatMoney } from '../../../utils/format'
 import styles from './ServiceDetail.module.css'
 
 export default function ServiceDetail({ service, onEdit, onToggle, onDelete, onBack }) {
@@ -27,6 +27,14 @@ export default function ServiceDetail({ service, onEdit, onToggle, onDelete, onB
           <strong>{formatMoney(service.price)}</strong>
           <span>Precio</span>
         </div>
+
+        {service.duration && (
+          <div className={styles.price}>
+            <Icon name="clock" size={22} />
+            <strong>{formatDuration(service.duration)}</strong>
+            <span>Duración</span>
+          </div>
+        )}
 
         <section className={styles.section}>
           <h3 className={styles.title}>

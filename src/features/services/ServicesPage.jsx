@@ -5,7 +5,7 @@ import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
 import ServiceDetail from './components/ServiceDetail'
 import ServiceForm from './components/ServiceForm'
-import { formatMoney } from '../../utils/format'
+import { formatDuration, formatMoney } from '../../utils/format'
 import { listServices, createService, updateService, deleteService } from './api'
 import styles from './ServicesPage.module.css'
 
@@ -129,6 +129,7 @@ export default function ServicesPage() {
                 <span className={styles.name}>{s.name}</span>
                 <span className={styles.meta}>
                   <Icon name="tag" size={14} /> {formatMoney(s.price)}
+                  {s.duration ? ` · ${formatDuration(s.duration)}` : ''}
                 </span>
               </span>
               <span className={`${styles.pill} ${s.active ? '' : styles.off}`}>

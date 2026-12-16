@@ -278,8 +278,7 @@ export default function AgendaPage() {
       {express && (
         <Modal
           sheet
-          title="Turno express"
-          subtitle="Registrar corte al paso ahora mismo"
+          title="Turno express"          
           icon="bolt"
           onClose={() => setExpress(false)}
         >

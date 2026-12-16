@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Avatar from '../../../components/ui/Avatar'
 import Button from '../../../components/ui/Button'
+import Calendar from '../../../components/ui/Calendar'
+import Dropdown from '../../../components/ui/Dropdown'
 import Icon from '../../../components/ui/Icon'
 import { useBusiness } from '../../../context/BusinessContext'
-import { formatDuration } from '../../../utils/format'
+import { formatDuration, formatMoney } from '../../../utils/format'
 import { createClient, listClients } from '../../clients/api'
 import { listServices } from '../../services/api'
 import { checkOverlap, createAppointment, updateAppointment } from '../api'
 import { fmtTime, parseTime } from '../time'
+import DurationMenu from './DurationMenu'
 import styles from './AppointmentForm.module.css'
 
-const DURATIONS = [15, 30, 45, 60, 75, 90, 105, 120]
+
 
 // Suma el valor actual a las opciones si no está en la lista (turnos con otro horario o duración).
 const withValue = (list, v) => (list.includes(v) ? list : [...list, v].sort((x, y) => x - y))
@@ -18,14 +21,50 @@ const withValue = (list, v) => (list.includes(v) ? list : [...list, v].sort((x, 
 const norm = (s = '') =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-function Select({ lead, label, value, onChange, children }) {
+
+
+const dateLabel = (s) => s.split('-').reverse().join('/')
+
+const PERIODS = [
+  { name: 'Mañana', from: 0, to: 12 * 60 },
+  { name: 'Tarde', from: 12 * 60, to: 20 * 60 },
+  { name: 'Noche', from: 20 * 60, to: 24 * 60 },
+]
+
+// Grilla de horas de 4 columnas agrupada en Mañana, Tarde y Noche.
+function TimeGrid({ times, value, onPick }) {
+  const box = useRef(null)
+
+  // Deja a la vista la hora elegida al abrir
+  useLayoutEffect(() => {
+    const el = box.current.querySelector('[aria-pressed="true"]')
+    if (el) box.current.scrollTop = el.offsetTop - box.current.clientHeight / 2
+  }, [])
+
   return (
-    <div className={styles.control}>
-      {lead}
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        {children}
-      </select>
-      <Icon name="chevronDown" size={18} />
+    <div ref={box} className={styles.times}>
+      {PERIODS.map((p) => {
+        const list = times.filter((t) => t >= p.from && t < p.to)
+        if (!list.length) return null
+        return (
+          <div key={p.name}>
+            <h4>{p.name}</h4>
+            <div className={styles.slots}>
+              {list.map((t) => (
+                <button
+                  type="button"
+                  key={t}
+                  className={t === value ? styles.slotOn : styles.slot}
+                  aria-pressed={t === value}
+                  onClick={() => onPick(t)}
+                >
+                  {fmtTime(t)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -81,9 +120,14 @@ export default function AppointmentForm({
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
 
   const onService = (id) => {
-    const s = services.find((x) => x.id === id)
-    setF((p) => ({ ...p, serviceId: id, price: s ? String(s.price) : p.price }))
-  }
+  const s = services.find((x) => x.id === id)
+  setF((p) => ({
+    ...p,
+    serviceId: id,
+    price: s ? String(s.price) : p.price,
+    duration: s?.duration ?? p.duration,
+  }))
+}
 
   const matches =
     text.trim() && !client && !adding
@@ -238,34 +282,70 @@ export default function AppointmentForm({
       <section className={styles.sec}>
         <h3>Servicio</h3>
         <div className={styles.service}>
-          <Select
-            lead={<Icon name="scissors" />}
-            label="Servicio"
-            value={f.serviceId}
-            onChange={onService}
+          <Dropdown
+            className={styles.svc}
+            trigger={({ open, toggle }) => (
+              <button
+                type="button"
+                className={`${styles.field} ${open ? styles.open : ''}`}
+                onClick={toggle}
+                aria-label="Servicio"
+              >
+                <Icon name="scissors" />
+                <span>{services.find((x) => x.id === f.serviceId)?.name ?? 'Sin servicio'}</span>
+                <Icon name="chevronDown" size={18} />
+              </button>
+            )}
           >
-            <option value="">Sin servicio</option>
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-
-          <label className={styles.stat}>
-            <Icon name="clock" />
-            <span>
-              <select value={dur} onChange={(e) => set('duration', Number(e.target.value))}>
-                {withValue(DURATIONS, dur).map((d) => (
-                  <option key={d} value={d}>
-                    {formatDuration(d)}
-                  </option>
+            {(close) => (
+              <div className={styles.opts}>
+                {[{ id: '', name: 'Sin servicio' }, ...services].map((s) => (
+                  <button
+                    type="button"
+                    key={s.id || 'none'}
+                    className={`${styles.opt} ${s.id === f.serviceId ? styles.optSoft : ''}`}
+                    onClick={() => {
+                      onService(s.id)
+                      close()
+                    }}
+                  >
+                    <Icon name="scissors" size={18} />
+                    <span>{s.name}</span>
+                    {s.id && <small>{formatMoney(s.price)}</small>}
+                  </button>
                 ))}
-              </select>
-              <small>Duración</small>
-            </span>
-            <Icon name="chevronDown" size={14} />
-          </label>
+              </div>
+            )}
+          </Dropdown>
+
+          <Dropdown
+            align="right"
+            trigger={({ open, toggle }) => (
+              <button
+                type="button"
+                className={`${styles.stat} ${open ? styles.open : ''}`}
+                onClick={toggle}
+                aria-label="Duración"
+              >
+                <Icon name="clock" />
+                <span>
+                  <b>{formatDuration(dur)}</b>
+                  <small>Duración</small>
+                </span>
+                <Icon name="chevronDown" size={14} />
+              </button>
+            )}
+          >
+            {(close) => (
+  <DurationMenu
+    value={dur}
+    onPick={(d) => {
+      set('duration', d)
+      close()
+    }}
+  />
+)}
+          </Dropdown>
 
           <label className={styles.stat}>
             <Icon name="tag" />
@@ -285,7 +365,7 @@ export default function AppointmentForm({
         </div>
       </section>
 
-            {barbers.length > 1 && (
+      {barbers.length > 1 && (
         <section className={styles.sec}>
           <h3>Barbero</h3>
           <div className={styles.pick} role="group" aria-label="Barbero">
@@ -309,28 +389,57 @@ export default function AppointmentForm({
       <section className={styles.sec}>
         <h3>Fecha y horario</h3>
         <div className={styles.two}>
-          <div className={styles.control}>
-            <Icon name="calendar" />
-            <input
-              type="date"
-              value={f.date}
-              onChange={(e) => set('date', e.target.value)}
-              aria-label="Fecha"
-            />
-            <Icon name="chevronDown" size={18} />
-          </div>
-          <Select
-            lead={<Icon name="clock" />}
-            label="Hora"
-            value={startNow}
-            onChange={(v) => set('time', fmtTime(Number(v)))}
+          <Dropdown
+            trigger={({ open, toggle }) => (
+              <button
+                type="button"
+                className={`${styles.field} ${open ? styles.open : ''}`}
+                onClick={toggle}
+                aria-label="Fecha"
+              >
+                <Icon name="calendar" />
+                <span>{f.date ? dateLabel(f.date) : 'Elegir fecha'}</span>
+                <Icon name="chevronDown" size={18} />
+              </button>
+            )}
           >
-            {withValue(times, startNow).map((t) => (
-              <option key={t} value={t}>
-                {fmtTime(t)}
-              </option>
-            ))}
-          </Select>
+            {(close) => (
+              <Calendar
+                value={f.date}
+                onSelect={(d) => {
+                  set('date', d)
+                  close()
+                }}
+              />
+            )}
+          </Dropdown>
+
+          <Dropdown
+            align="right"
+            trigger={({ open, toggle }) => (
+              <button
+                type="button"
+                className={`${styles.field} ${open ? styles.open : ''}`}
+                onClick={toggle}
+                aria-label="Hora"
+              >
+                <Icon name="clock" />
+                <span>{fmtTime(startNow)}</span>
+                <Icon name="chevronDown" size={18} />
+              </button>
+            )}
+          >
+            {(close) => (
+              <TimeGrid
+                times={withValue(times, startNow)}
+                value={startNow}
+                onPick={(t) => {
+                  set('time', fmtTime(t))
+                  close()
+                }}
+              />
+            )}
+          </Dropdown>
         </div>
         {startNow + dur <= 24 * 60 && (
           <p className={styles.hint}>Termina a las {fmtTime(startNow + dur)}</p>
