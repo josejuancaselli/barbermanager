@@ -49,7 +49,7 @@ export default function BarbersCard() {
         <h2>
           <Icon name="users" /> Barberos
         </h2>
-        <Button primary onClick={() => setEditing({})}>
+        <Button primary className={styles.addTop} onClick={() => setEditing({})}>
           <Icon name="plus" size={18} /> Agregar barbero
         </Button>
       </header>
@@ -74,6 +74,10 @@ export default function BarbersCard() {
           </li>
         ))}
       </ul>
+
+      <Button primary className={styles.addBottom} onClick={() => setEditing({})}>
+        <Icon name="plus" size={18} /> Agregar barbero
+      </Button>
 
       <p className={styles.hint}>
         Con un solo barbero, la agenda no muestra selector. Un barbero inactivo conserva sus turnos

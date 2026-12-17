@@ -74,9 +74,8 @@ export default function Layout() {
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
 
       <aside className={`side ${open ? 'open' : ''}`} onMouseLeave={() => setMenu(false)}>
-        <div className="brand">
-          <img className="brand-mark" src={LOGOS.mark} alt="" />
-          <img className="brand-full" src={LOGOS.white} alt="Barber Manager" />
+                <div className="brand">
+          <img src={LOGOS.white} alt="Barber Manager" />
         </div>
         <nav>
           {ITEMS.map(({ to, label, icon }) => (

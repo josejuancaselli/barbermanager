@@ -1,3 +1,7 @@
+:root {
+  --mark: 48px; /* ancho de las tijeras (logo a 70px de alto): ajustar si se ve cortado o asoma el texto */
+}
+
 .ic {
   width: 20px;
   height: 20px;
@@ -12,7 +16,7 @@
 .side {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 72px;
+  width: calc(var(--mark) + 32px);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -30,36 +34,16 @@
 }
 
 .brand {
-  position: relative;
-  height: 45px;
+  height: 70px;
   flex: none;
+  overflow: hidden;
 }
 
-/* Barra angosta: solo el isotipo. Al expandirse: logo horizontal. */
 .brand img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 60px;
+  display: block;
+  height: 70px;
   width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: left center;
-  transition: opacity 0.2s;
-}
-
-.brand-full {
-  opacity: 0;
-}
-
-.side:hover .brand-mark,
-.side:has(:focus-visible) .brand-mark {
-  opacity: 0;
-}
-
-.side:hover .brand-full,
-.side:has(:focus-visible) .brand-full {
-  opacity: 1;
+  max-width: none;
 }
 
 .side nav {
@@ -73,7 +57,7 @@
   align-items: center;
   gap: 12px;
   height: 44px;
-  padding: 0 10px;
+  padding: 0 calc((var(--mark) - 20px) / 2);
   border-radius: 10px;
   color: inherit;
   text-decoration: none;
@@ -103,7 +87,7 @@
   gap: 12px;
   width: 100%;
   height: 52px;
-  padding: 0 2px;
+  padding: 0 calc((var(--mark) - 48px) / 2);
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -176,7 +160,7 @@
 .main {
   display: flex;
   flex-direction: column;
-  margin-left: 72px;
+  margin-left: calc(var(--mark) + 32px);
   padding: 32px;
   min-height: 100vh;
 }
@@ -202,7 +186,7 @@
   }
 
   .mbar-logo {
-    height: 34px;
+    height: 65px;
     width: auto;
   }
 
