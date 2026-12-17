@@ -141,7 +141,7 @@ export default function AgendaPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Agenda</h1>
-<h2>CARTEL DE PRUEBA</h2>
+
       <div className={styles.bar}>
         <div className={styles.left}>
           <div className={styles.nav}>
