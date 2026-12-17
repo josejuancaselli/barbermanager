@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { BusinessProvider, useBusiness } from './context/BusinessContext'
 import Loader from './components/ui/Loader'
+import { ClientsProvider } from './features/clients/ClientsContext'
 import Layout from './components/Layout/Layout'
 import AuthPage from './features/auth/AuthPage'
 import OnboardingPage from './features/business/OnboardingPage'
@@ -23,6 +24,7 @@ function Main() {
   if (!business) return <OnboardingPage />
 
   return (
+    <ClientsProvider key={business.id}>
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -39,6 +41,7 @@ function Main() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ClientsProvider>
   )
 }
 

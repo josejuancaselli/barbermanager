@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { useBusiness } from '../../context/BusinessContext'
+import { useState } from 'react'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
@@ -7,61 +6,59 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import ClientDetail from './components/ClientDetail'
 import ClientForm from './components/ClientForm'
-import { listClients, createClient, updateClient } from './api'
+import { useClients } from './ClientsContext'
 import styles from './ClientsPage.module.css'
+
+const RECENT = 10 // clientes que se muestran con el buscador vacío
+const MAX_RESULTS = 30
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
+const FILTERS = [
+  { value: 'active', label: 'Activos' },
+  { value: 'archived', label: 'Archivados' },
+  { value: 'all', label: 'Todos' },
+]
+
 export default function ClientsPage() {
-  const { business } = useBusiness()
-  const [clients, setClients] = useState([])
-  const [loading, setLoading] = useState(true)
+  const { clients, loading, add, patch } = useClients()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('active')
   const [selectedId, setSelectedId] = useState(null)
   const [editing, setEditing] = useState(null) // null: cerrado, {}: nuevo, {id, ...}: existente
 
-  useEffect(() => {
-    listClients(business.id).then((list) => {
-      setClients(list)
-      setLoading(false)
-    })
-  }, [business.id])
-
-  const patch = async (id, data) => {
-    await updateClient(business.id, id, data)
-    setClients((cs) => cs.map((c) => (c.id === id ? { ...c, ...data } : c)))
-  }
-
   const save = async (data) => {
     if (editing.id) {
       await patch(editing.id, data)
     } else {
-      const ref = await createClient(business.id, data)
-      setClients((cs) => [...cs, { id: ref.id, ...data, active: true }])
-      setSelectedId(ref.id)
+      const created = await add(data)
+      setSelectedId(created.id)
     }
     setEditing(null)
   }
 
   const q = norm(search.trim())
   const digits = search.replace(/\D/g, '')
-  const visible = clients
-    .filter((c) => filter === 'all' || (filter === 'active') === c.active)
-    .filter(
-      (c) =>
-        norm(c.name).includes(q) ||
-        (digits && (c.phone ?? '').replace(/\D/g, '').includes(digits))
-    )
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  const base = clients.filter((c) => filter === 'all' || (filter === 'active') === c.active)
+  const searching = q !== ''
+  const found = searching
+    ? base
+        .filter(
+          (c) =>
+            norm(c.name).includes(q) ||
+            (digits && (c.phone ?? '').replace(/\D/g, '').includes(digits))
+        )
+        .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    : [...base].sort((a, b) => b.createdAt - a.createdAt)
+  const visible = found.slice(0, searching ? MAX_RESULTS : RECENT)
 
   const selected = clients.find((c) => c.id === selectedId)
 
   const kpis = [
-    { icon: 'users', value: clients.filter((c) => c.active).length, label: 'Clientes registrados' },
-    { icon: 'calendar', value: '—', label: 'Última semana' },
-    { icon: 'star', value: '—', label: 'Visitas promedio' },
-    { icon: 'dollar', value: '—', label: 'Total gastado' },
+    { key: 'count', icon: 'users', value: clients.filter((c) => c.active).length, label: 'Clientes registrados' },
+    { key: 'week', icon: 'calendar', value: '—', label: 'Última semana' },
+    { key: 'avg', icon: 'star', value: '—', label: 'Visitas promedio' },
+    { key: 'spent', icon: 'dollar', value: '—', label: 'Total gastado' },
   ]
 
   return (
@@ -88,23 +85,39 @@ export default function ClientsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-       <Select
-  variant="toolbar"
-  label="Filtrar clientes"
-  value={filter}
-  onChange={setFilter}
-  options={[
-    { value: 'active', label: 'Activos' },
-    { value: 'archived', label: 'Archivados' },
-    { value: 'all', label: 'Todos' },
-  ]}
-/>
+
+        <div className={styles.desktopSelect}>
+          <Select
+            variant="toolbar"
+            label="Filtrar clientes"
+            value={filter}
+            onChange={setFilter}
+            options={FILTERS}
+          />
+        </div>
+
+        <div className={styles.mobilePills} role="group" aria-label="Filtrar clientes">
+          {FILTERS.map((item) => {
+            const active = filter === item.value
+            return (
+              <button
+                key={item.value}
+                type="button"
+                className={`${styles.pill} ${active ? styles.pillActive : ''}`}
+                aria-pressed={active}
+                onClick={() => setFilter(item.value)}
+              >
+                {item.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       <div className={styles.kpis}>
         {kpis.map((k) => (
           <div key={k.label} className={styles.kpi}>
-            <div className={styles.kicon}>
+            <div className={`${styles.kicon} ${styles[`kicon_${k.key}`]}`}>
               <Icon name={k.icon} size={22} />
             </div>
             <div>
@@ -118,7 +131,20 @@ export default function ClientsPage() {
       <div className={`${styles.layout} ${selected ? styles.hasSel : ''}`}>
         <div className={styles.list}>
           {loading && <p className={styles.empty}>Cargando...</p>}
-          {!loading && visible.length === 0 && <p className={styles.empty}>No hay clientes para mostrar.</p>}
+          {!loading && (
+            <p className={styles.caption}>
+              {!searching
+                ? 'Últimos clientes cargados'
+                : found.length > MAX_RESULTS
+                  ? `Mostrando ${MAX_RESULTS} resultados: afiná la búsqueda`
+                  : `${found.length} resultado${found.length === 1 ? '' : 's'}`}
+            </p>
+          )}
+          {!loading && visible.length === 0 && (
+            <p className={styles.empty}>
+              {searching ? 'No hay clientes para mostrar.' : 'Todavía no cargaste clientes.'}
+            </p>
+          )}
           {visible.map((c) => (
             <button
               key={c.id}

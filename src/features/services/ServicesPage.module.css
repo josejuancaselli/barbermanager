@@ -35,9 +35,15 @@
   color: var(--muted);
 }
 
+.mobilePills,
+.mobileAdd {
+  display: none;
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -49,10 +55,14 @@
   gap: 10px;
   height: 48px;
   padding: 0 14px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: 12px;
   color: var(--muted);
+}
+
+.searchWrap:focus-within {
+  border-color: var(--accent);
 }
 
 .search {
@@ -61,16 +71,6 @@
   border: 0;
   outline: 0;
   background: none;
-  color: var(--ink);
-  font: inherit;
-}
-
-.filter {
-  height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  background: #fff;
   color: var(--ink);
   font: inherit;
 }
@@ -139,7 +139,7 @@
 }
 
 .row.sel .ico {
-  background: #fff;
+  background: var(--surface);
 }
 
 .main {
@@ -156,13 +156,19 @@
 
 .meta {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   color: var(--muted);
   font-size: 14px;
 }
 
+.meta :first-child {
+  flex: none;
+  margin-top: 3px;
+}
+
 .pill {
+  flex: none;
   padding: 2px 10px;
   border-radius: 999px;
   background: #ddf5e3;
@@ -228,11 +234,85 @@
 }
 
 @media (max-width: 599px) {
-  .sub {
+  .sub,
+  .desktopAdd,
+  .desktopSelect {
     display: none;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+
+  .titleIcon {
+    width: 44px;
+    height: 44px;
   }
 
   .top h1 {
     font-size: 26px;
+  }
+
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .searchWrap {
+    flex: none;
+    width: 100%;
+    height: 44px;
+  }
+
+  .mobilePills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pillFilter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .pillFilterActive {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .pillFilterActive::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .mobileAdd {
+    display: block;
+    margin-top: 16px;
+  }
+
+  .mobileAdd > button {
+    width: 100%;
+    justify-content: center;
+    height: 46px;
   }
 }

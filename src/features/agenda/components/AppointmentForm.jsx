@@ -6,7 +6,7 @@ import Dropdown from '../../../components/ui/Dropdown'
 import Icon from '../../../components/ui/Icon'
 import { useBusiness } from '../../../context/BusinessContext'
 import { formatDuration, formatMoney } from '../../../utils/format'
-import { createClient, listClients } from '../../clients/api'
+import { useClients } from '../../clients/ClientsContext'
 import { listServices } from '../../services/api'
 import { checkOverlap, createAppointment, updateAppointment } from '../api'
 import { fmtTime, parseTime } from '../time'
@@ -86,7 +86,8 @@ export default function AppointmentForm({
   () => (a?.serviceId ? { id: a.serviceId, name: a.serviceName, price: a.price } : null),
   [a]
 )
-  const [clients, setClients] = useState([])
+    const { clients: allClients, add: addClient } = useClients()
+  const clients = useMemo(() => allClients.filter((x) => x.active), [allClients])
   const [services, setServices] = useState(own ? [own] : [])
   const [f, setF] = useState({
     date: a?.date ?? date,
@@ -110,7 +111,7 @@ export default function AppointmentForm({
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    listClients(business.id).then((c) => setClients(c.filter((x) => x.active !== false)))
+    
     listServices(business.id).then((s) => {
       const list = s
         .filter((x) => x.active !== false || x.id === own?.id)
@@ -163,13 +164,13 @@ export default function AppointmentForm({
       const name = (client?.name ?? text).trim()
       let clientId = client?.id ?? null
       if (!client && adding) {
-        const ref = await createClient(business.id, {
+               const created = await addClient({
           name,
           phone: phone.trim(),
           birthDate: '',
           notes: '',
         })
-        clientId = ref.id
+        clientId = created.id
       }
       const s = services.find((x) => x.id === f.serviceId)
       const b = barbers.find((x) => x.id === barber)

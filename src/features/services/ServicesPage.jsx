@@ -12,6 +12,12 @@ import styles from './ServicesPage.module.css'
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
+const FILTERS = [
+  { value: 'active', label: 'Activos' },
+  { value: 'inactive', label: 'Inactivos' },
+  { value: 'all', label: 'Todos' },
+]
+
 export default function ServicesPage() {
   const { business } = useBusiness()
   const [services, setServices] = useState([])
@@ -78,9 +84,11 @@ export default function ServicesPage() {
             <p className={styles.sub}>Gestioná los servicios de tu barbería</p>
           </div>
         </div>
-        <Button primary onClick={() => setEditing({})}>
-          <Icon name="plus" size={18} /> Nuevo servicio
-        </Button>
+        <div className={styles.desktopAdd}>
+          <Button primary onClick={() => setEditing({})}>
+            <Icon name="plus" size={18} /> Nuevo servicio
+          </Button>
+        </div>
       </div>
 
       <div className={styles.bar}>
@@ -95,17 +103,33 @@ export default function ServicesPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <Select
-  variant="toolbar"
-  label="Filtrar servicios"
-  value={filter}
-  onChange={setFilter}
-  options={[
-    { value: 'active', label: 'Activos' },
-    { value: 'inactive', label: 'Inactivos' },
-    { value: 'all', label: 'Todos' },
-  ]}
-/>
+
+        <div className={styles.desktopSelect}>
+          <Select
+            variant="toolbar"
+            label="Filtrar servicios"
+            value={filter}
+            onChange={setFilter}
+            options={FILTERS}
+          />
+        </div>
+
+        <div className={styles.mobilePills} role="group" aria-label="Filtrar servicios">
+          {FILTERS.map((item) => {
+            const active = filter === item.value
+            return (
+              <button
+                key={item.value}
+                type="button"
+                className={`${styles.pillFilter} ${active ? styles.pillFilterActive : ''}`}
+                aria-pressed={active}
+                onClick={() => setFilter(item.value)}
+              >
+                {item.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {!loading && (
@@ -130,8 +154,11 @@ export default function ServicesPage() {
               <span className={styles.main}>
                 <span className={styles.name}>{s.name}</span>
                 <span className={styles.meta}>
-                  <Icon name="tag" size={14} /> {formatMoney(s.price)}
-                  {s.duration ? ` · ${formatDuration(s.duration)}` : ''}
+                  <Icon name="tag" size={14} />
+                  <span>
+                    {formatMoney(s.price)}
+                    {s.duration ? ` · ${formatDuration(s.duration)}` : ''}
+                  </span>
                 </span>
               </span>
               <span className={`${styles.pill} ${s.active ? '' : styles.off}`}>
@@ -161,6 +188,12 @@ export default function ServicesPage() {
             <p className={styles.placeholder}>Seleccioná un servicio para ver su ficha.</p>
           )}
         </div>
+      </div>
+
+      <div className={styles.mobileAdd}>
+        <Button primary onClick={() => setEditing({})}>
+          <Icon name="plus" size={18} /> Nuevo servicio
+        </Button>
       </div>
 
       {editing && (

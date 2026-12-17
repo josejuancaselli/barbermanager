@@ -20,6 +20,7 @@
 .bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -29,12 +30,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
+  height: 44px;
   padding: 0 14px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: 12px;
   color: var(--muted);
+}
+
+.searchWrap:focus-within {
+  border-color: var(--accent);
 }
 
 .search {
@@ -47,14 +52,8 @@
   font: inherit;
 }
 
-.filter {
-  height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
+.mobilePills {
+  display: none;
 }
 
 .kpis {
@@ -85,6 +84,26 @@
   border-radius: 50%;
   background: var(--panel);
   color: var(--accent);
+}
+
+.kicon_count {
+  background: #ece9fe;
+  color: #5b4bdb;
+}
+
+.kicon_week {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.kicon_avg {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.kicon_spent {
+  background: #dcfce7;
+  color: #15803d;
 }
 
 .kv {
@@ -229,6 +248,13 @@
   }
 }
 
+.caption {
+  margin: 0;
+  padding: 12px 16px 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 @media (max-width: 599px) {
   .sub {
     display: none;
@@ -241,6 +267,62 @@
 
   .top h1 {
     font-size: 26px;
+  }
+
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .searchWrap {
+    flex: none;
+    width: 100%;
+    height: 44px;
+  }
+
+  .desktopSelect {
+    display: none;
+  }
+
+  .mobilePills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .pillActive {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .pillActive::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
   }
 
   .kpis {
