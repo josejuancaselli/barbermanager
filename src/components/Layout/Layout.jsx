@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { LOGOS } from '../../lib/logos'
 import Avatar from '../ui/Avatar'
+import Footer from '../Footer/Footer'
 import './Layout.css'
 
 const ICONS = {
@@ -13,6 +15,7 @@ const ICONS = {
   cash: 'M3 7a2 2 0 0 1 2-2h13v3M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-1z',
   stats: 'M5 20v-8M12 20V4M19 20v-5',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  support: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01',
   logout: 'M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 8l4 4-4 4M20 12H9',
 }
 
@@ -24,6 +27,7 @@ const ITEMS = [
   { to: '/caja', label: 'Caja', icon: 'cash' },
   { to: '/estadisticas', label: 'Estadísticas', icon: 'stats' },
   { to: '/configuracion', label: 'Configuración', icon: 'settings' },
+  { to: '/soporte', label: 'Soporte', icon: 'support' },
 ]
 
 const Icon = ({ name }) => (
@@ -64,17 +68,15 @@ export default function Layout() {
         <button className="hb" aria-label="Abrir menú" onClick={() => setOpen(true)}>
           <Icon name="menu" />
         </button>
-        Barber Manager
+        <img className="mbar-logo" src={LOGOS.white} alt="Barber Manager" />
       </header>
 
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
 
       <aside className={`side ${open ? 'open' : ''}`} onMouseLeave={() => setMenu(false)}>
         <div className="brand">
-          <div className="logo">
-            <Icon name="logo" />
-          </div>
-          <span className="lbl">Barber Manager</span>
+          <img className="brand-mark" src={LOGOS.mark} alt="" />
+          <img className="brand-full" src={LOGOS.white} alt="Barber Manager" />
         </div>
         <nav>
           {ITEMS.map(({ to, label, icon }) => (
@@ -111,7 +113,10 @@ export default function Layout() {
       </aside>
 
       <main className="main">
-        <Outlet />
+        <div className="page">
+          <Outlet />
+        </div>
+        <Footer />
       </main>
     </div>
   )

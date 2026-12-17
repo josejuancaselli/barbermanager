@@ -3,6 +3,7 @@ import { useBusiness } from '../../context/BusinessContext'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
+import Select from '../../components/ui/Select'
 import ServiceDetail from './components/ServiceDetail'
 import ServiceForm from './components/ServiceForm'
 import { formatDuration, formatMoney } from '../../utils/format'
@@ -94,16 +95,17 @@ export default function ServicesPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <select
-          className={styles.filter}
-          aria-label="Filtrar servicios"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="active">Activos</option>
-          <option value="inactive">Inactivos</option>
-          <option value="all">Todos</option>
-        </select>
+        <Select
+  variant="toolbar"
+  label="Filtrar servicios"
+  value={filter}
+  onChange={setFilter}
+  options={[
+    { value: 'active', label: 'Activos' },
+    { value: 'inactive', label: 'Inactivos' },
+    { value: 'all', label: 'Todos' },
+  ]}
+/>
       </div>
 
       {!loading && (

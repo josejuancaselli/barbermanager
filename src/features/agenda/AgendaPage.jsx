@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
+import Select from '../../components/ui/Select'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
@@ -32,7 +33,7 @@ export default function AgendaPage() {
   const [barbers, setBarbers] = useState([])
   const [hours, setHours] = useState(DEFAULT_HOURS)
   const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(null)
   const [slot, setSlot] = useState(null)
   const [express, setExpress] = useState(false)
   const [chooser, setChooser] = useState(false)
@@ -59,19 +60,22 @@ export default function AgendaPage() {
     getHours(business.id).then(setHours)
   }, [business.id])
 
+  // Cargando = todavía no llegó la respuesta del rango actual
+  const key = `${business.id}|${from}|${to}|${tick}`
+  const loading = loaded !== key
+
   useEffect(() => {
     let off = false
-    setLoading(true)
     listByRange(business.id, from, to).then((r) => {
       if (!off) {
         setItems(r)
-        setLoading(false)
+        setLoaded(key)
       }
     })
     return () => {
       off = true
     }
-  }, [business.id, from, to, tick])
+  }, [business.id, from, to, key])
 
   const activeBarbers = barbers.filter((b) => b.active)
   const multi = activeBarbers.length > 1
@@ -164,17 +168,19 @@ export default function AgendaPage() {
             Hoy
           </button>
           {multi && (
-            <label className={styles.filter}>
+            <div className={styles.filter}>
               Barbero:
-              <select value={barber} onChange={(e) => setBarber(e.target.value)}>
-                <option value="all">Todos</option>
-                {activeBarbers.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <Select
+                variant="bare"
+                label="Barbero"
+                value={barber}
+                onChange={setBarber}
+                options={[
+                  { value: 'all', label: 'Todos' },
+                  ...activeBarbers.map((b) => ({ value: b.id, label: b.name, color: b.color })),
+                ]}
+              />
+            </div>
           )}
         </div>
 
@@ -203,7 +209,7 @@ export default function AgendaPage() {
               Semana
             </button>
           </div>
-                    <button className={`${styles.ctl} ${styles.soft}`} onClick={() => setExpress(true)}>
+          <button className={`${styles.ctl} ${styles.soft}`} onClick={() => setExpress(true)}>
             <Icon name="bolt" size={18} />
             Turno express
           </button>
@@ -278,7 +284,7 @@ export default function AgendaPage() {
       {express && (
         <Modal
           sheet
-          title="Turno express"          
+          title="Turno express"
           icon="bolt"
           onClose={() => setExpress(false)}
         >

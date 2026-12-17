@@ -30,25 +30,36 @@
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 18px;
-  white-space: nowrap;
+  position: relative;
+  height: 45px;
+  flex: none;
 }
 
-.logo {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 10px;
-  background: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Barra angosta: solo el isotipo. Al expandirse: logo horizontal. */
+.brand img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 60px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  transition: opacity 0.2s;
+}
+
+.brand-full {
+  opacity: 0;
+}
+
+.side:hover .brand-mark,
+.side:has(:focus-visible) .brand-mark {
+  opacity: 0;
+}
+
+.side:hover .brand-full,
+.side:has(:focus-visible) .brand-full {
+  opacity: 1;
 }
 
 .side nav {
@@ -163,9 +174,16 @@
 }
 
 .main {
+  display: flex;
+  flex-direction: column;
   margin-left: 72px;
   padding: 32px;
   min-height: 100vh;
+}
+
+.page {
+  flex: 1;
+  min-width: 0;
 }
 
 .mbar {
@@ -181,9 +199,27 @@
     padding: 0 16px;
     background: var(--side);
     color: #fff;
-    font-family: var(--font-head);
-    font-weight: 700;
-    font-size: 18px;
+  }
+
+  .mbar-logo {
+    height: 34px;
+    width: auto;
+  }
+
+  .brand-mark {
+    display: none;
+  }
+
+  .brand-full {
+    opacity: 1;
+  }
+
+  .side nav a {
+    padding: 0 10px;
+  }
+
+  .ubtn {
+    padding: 0 2px;
   }
 
   .hb {

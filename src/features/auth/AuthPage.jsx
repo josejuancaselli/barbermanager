@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { LOGOS } from '../../lib/logos'
 import styles from './AuthPage.module.css'
 
 const MSG = {
@@ -42,6 +43,7 @@ export default function AuthPage() {
     return (
       <div className={styles.wrap}>
         <div className={styles.card}>
+          <img className={styles.logo} src={LOGOS.dark} alt="Barber Manager" />
           <h1>Verificá tu correo</h1>
           <p className={styles.info}>
             Te enviamos un link a <b>{user.email}</b>. Abrilo y después tocá el botón.
@@ -78,6 +80,7 @@ export default function AuthPage() {
   return (
     <div className={styles.wrap}>
       <div className={styles.card}>
+        <img className={styles.logo} src={LOGOS.dark} alt="Barber Manager" />
         <h1>{isLogin ? 'Ingresar' : 'Crear cuenta'}</h1>
         <form
           className={styles.form}

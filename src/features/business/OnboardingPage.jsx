@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useBusiness } from '../../context/BusinessContext'
+import { LOGOS } from '../../lib/logos'
 import styles from '../auth/AuthPage.module.css'
 
 export default function OnboardingPage() {
@@ -25,6 +26,7 @@ export default function OnboardingPage() {
   return (
     <div className={styles.wrap}>
       <div className={styles.card}>
+        <img className={styles.logo} src={LOGOS.dark} alt="Barber Manager" />
         <h1>Creá tu barbería</h1>
         <form className={styles.form} onSubmit={submit}>
           <input

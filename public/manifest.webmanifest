@@ -1,0 +1,12 @@
+{
+  "name": "Barber Manager",
+  "short_name": "Barber Manager",
+  "description": "Gestión simple para barberías: agenda, clientes y caja.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5fa",
+  "theme_color": "#15132b",
+  "icons": [
+    { "src": "/logos/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,115 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger > svg {
+  flex: none;
+  color: var(--muted);
+  transition: rotate 0.15s;
+}
+
+.trigger i,
+.opt i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.trigger.open {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.trigger.open > svg {
+  rotate: 180deg;
+}
+
+/* Filtros de página (clientes, servicios) */
+.toolbar {
+  width: auto;
+  min-width: 150px;
+  height: 48px;
+  border-color: var(--card-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* Dentro de otra caja con borde (filtro de la agenda) */
+.bare {
+  width: auto;
+  height: 32px;
+  padding: 0 8px;
+  gap: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-weight: 600;
+}
+
+.bare:hover {
+  background: var(--panel);
+}
+
+.bare.open {
+  outline: none;
+  background: var(--panel);
+}
+
+/* Lista */
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(280px, calc(100vh - 32px));
+  overflow-y: auto;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.opt:hover {
+  background: var(--panel);
+}
+
+.opt.on,
+.opt.on:hover {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}

@@ -4,6 +4,7 @@ import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
+import Select from '../../components/ui/Select'
 import ClientDetail from './components/ClientDetail'
 import ClientForm from './components/ClientForm'
 import { listClients, createClient, updateClient } from './api'
@@ -87,16 +88,17 @@ export default function ClientsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <select
-          className={styles.filter}
-          aria-label="Filtrar clientes"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="active">Activos</option>
-          <option value="archived">Archivados</option>
-          <option value="all">Todos</option>
-        </select>
+       <Select
+  variant="toolbar"
+  label="Filtrar clientes"
+  value={filter}
+  onChange={setFilter}
+  options={[
+    { value: 'active', label: 'Activos' },
+    { value: 'archived', label: 'Archivados' },
+    { value: 'all', label: 'Todos' },
+  ]}
+/>
       </div>
 
       <div className={styles.kpis}>

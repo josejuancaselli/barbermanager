@@ -1,0 +1,39 @@
+.page {
+  max-width: 760px;
+  line-height: 1.65;
+}
+
+.page h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.page h2 {
+  margin: 28px 0 8px;
+  font-size: 1.0625rem;
+}
+
+.page p,
+.page li {
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.page p {
+  margin: 0 0 10px;
+}
+
+.page ul {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.page a {
+  color: var(--accent);
+}
+
+.updated {
+  margin: 0 0 8px;
+  color: var(--muted) !important;
+  font-size: 0.8125rem !important;
+}

@@ -86,15 +86,7 @@
   font-size: 0.8125rem;
 }
 
-.filter select {
-  height: 100%;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
+
 
 .seg {
   display: flex;

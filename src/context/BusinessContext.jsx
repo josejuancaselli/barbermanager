@@ -5,6 +5,8 @@ import { useAuth } from './AuthContext'
 
 const BusinessContext = createContext(null)
 
+// El hook va junto al provider a propósito: la regla solo afecta al refresco en caliente en desarrollo.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useBusiness = () => useContext(BusinessContext)
 
 export function BusinessProvider({ children }) {

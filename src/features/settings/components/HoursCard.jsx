@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../../components/ui/Icon'
+import Select from '../../../components/ui/Select'
 import { useBusiness } from '../../../context/BusinessContext'
 import { fmtTime } from '../../agenda/time'
 import { getHours, saveHours } from '../api'
@@ -33,17 +34,16 @@ export default function HoursCard() {
   }
 
   const field = (key, label, options) => (
-    <label className={styles.field}>
-      <span>{label}</span>
-      <select value={hours[key]} onChange={(e) => change(key, e.target.value)}>
-        {options.map((t) => (
-          <option key={t} value={t}>
-            {fmtTime(t)}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
+  <div className={styles.field}>
+    <span>{label}</span>
+    <Select
+      label={label}
+      value={hours[key]}
+      onChange={(v) => change(key, v)}
+      options={options.map((t) => ({ value: t, label: fmtTime(t) }))}
+    />
+  </div>
+)
 
   return (
     <section className={styles.card}>

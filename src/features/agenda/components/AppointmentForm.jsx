@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Avatar from '../../../components/ui/Avatar'
 import Button from '../../../components/ui/Button'
 import Calendar from '../../../components/ui/Calendar'
@@ -82,7 +82,10 @@ export default function AppointmentForm({
 }) {
   const { business } = useBusiness()
   // El servicio del turno conserva su nombre y precio, aunque haya cambiado o ya no exista.
-  const own = a?.serviceId ? { id: a.serviceId, name: a.serviceName, price: a.price } : null
+  const own = useMemo(
+  () => (a?.serviceId ? { id: a.serviceId, name: a.serviceName, price: a.price } : null),
+  [a]
+)
   const [clients, setClients] = useState([])
   const [services, setServices] = useState(own ? [own] : [])
   const [f, setF] = useState({
@@ -115,7 +118,7 @@ export default function AppointmentForm({
       if (own && !list.some((x) => x.id === own.id)) list.push(own)
       setServices(list)
     })
-  }, [business.id])
+  }, [business.id, own])
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
 

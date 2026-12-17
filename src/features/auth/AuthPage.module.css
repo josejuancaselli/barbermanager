@@ -18,6 +18,12 @@
   border-radius: var(--radius-lg);
 }
 
+.logo {
+  align-self: flex-start;
+  height: 44px;
+  width: auto;
+}
+
 .card h1 {
   margin: 0;
   font-size: 24px;

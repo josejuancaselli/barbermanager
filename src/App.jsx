@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { BusinessProvider, useBusiness } from './context/BusinessContext'
+import Loader from './components/ui/Loader'
 import Layout from './components/Layout/Layout'
 import AuthPage from './features/auth/AuthPage'
 import OnboardingPage from './features/business/OnboardingPage'
@@ -11,11 +12,14 @@ import ServicesPage from './features/services/ServicesPage'
 import CashPage from './features/cash/CashPage'
 import StatsPage from './features/stats/StatsPage'
 import SettingsPage from './features/settings/SettingsPage'
+import SupportPage from './features/support/SupportPage'
+import PrivacyPage from './features/legal/PrivacyPage'
+import TermsPage from './features/legal/TermsPage'
 
 function Main() {
   const { business, loading } = useBusiness()
 
-  if (loading) return null
+  if (loading) return <Loader />
   if (!business) return <OnboardingPage />
 
   return (
@@ -29,6 +33,9 @@ function Main() {
           <Route path="caja" element={<CashPage />} />
           <Route path="estadisticas" element={<StatsPage />} />
           <Route path="configuracion" element={<SettingsPage />} />
+          <Route path="soporte" element={<SupportPage />} />
+          <Route path="terminos" element={<TermsPage />} />
+          <Route path="privacidad" element={<PrivacyPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
@@ -38,7 +45,7 @@ function Main() {
 function Routing() {
   const { user, loading } = useAuth()
 
-  if (loading) return null
+  if (loading) return <Loader />
   if (!user || !user.emailVerified) return <AuthPage />
 
   return (
