@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { BusinessProvider, useBusiness } from './context/BusinessContext'
 import Loader from './components/ui/Loader'
+import useAppUpdate from './lib/useAppUpdate'
 import { ClientsProvider } from './features/clients/ClientsContext'
 import Layout from './components/Layout/Layout'
 import AuthPage from './features/auth/AuthPage'
@@ -59,6 +60,7 @@ function Routing() {
 }
 
 export default function App() {
+  useAppUpdate()
   return (
     <AuthProvider>
       <Routing />

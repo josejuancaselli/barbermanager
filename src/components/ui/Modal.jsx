@@ -11,7 +11,7 @@ export default function Modal({ title, subtitle, icon, wide, sheet, onClose, chi
   }, [onClose])
 
   return (
-    <div className={`${styles.overlay} ${sheet ? styles.bottom : ''}`}>
+    <div className={`${styles.overlay} ${sheet ? styles.bottom : ''}`} data-modal>
       <div
         className={`${styles.modal} ${wide ? styles.wide : ''} ${sheet ? styles.sheet : ''}`}
         role="dialog" aria-modal="true"
