@@ -1,7 +1,4 @@
 - armar un turnero para que las personas squen un turno como el de barberia 37
 - generar paginas para cada barbero
 - en la pagina de cada barbero generar acceso solo al dia de hoy, los ingresos generados y la posibildiad de cobrar otros productos (shampo, cafe, etc)
-- generar en la barra lateral el contacto a soporte
 -armar un tutorial para cada pagina, que se puede activar en configuracion o desactivar
--armar footer
-- cuando se toma un turno desaparece el boton del horario en agendar turno

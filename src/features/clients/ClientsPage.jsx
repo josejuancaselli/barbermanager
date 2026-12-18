@@ -43,12 +43,12 @@ export default function ClientsPage() {
   const searching = q !== ''
   const found = searching
     ? base
-        .filter(
-          (c) =>
-            norm(c.name).includes(q) ||
-            (digits && (c.phone ?? '').replace(/\D/g, '').includes(digits))
-        )
-        .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+      .filter(
+        (c) =>
+          norm(c.name).includes(q) ||
+          (digits && (c.phone ?? '').replace(/\D/g, '').includes(digits))
+      )
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'))
     : [...base].sort((a, b) => b.createdAt - a.createdAt)
   const visible = found.slice(0, searching ? MAX_RESULTS : RECENT)
 
@@ -162,11 +162,6 @@ export default function ClientsPage() {
                     <Icon name="phone" size={14} /> {c.phone}
                   </span>
                 )}
-                <span className={styles.lastInline}>Última visita: —</span>
-              </span>
-              <span className={styles.last}>
-                Última visita:
-                <br />—
               </span>
               <Icon name="chevronRight" size={18} />
             </button>

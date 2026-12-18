@@ -1,16 +1,29 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
+import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
-import { listByDate } from '../agenda/api'
-import { fmtTime, toDateStr } from '../agenda/time'
-import { DEFAULT_HOURS, getHours } from '../settings/api'
-import { formatMoney } from '../../utils/format'
+import {
+  cancelAppointment,
+  expireScheduled,
+  listByDate,
+  listInProgress,
+  startAppointment,
+} from '../agenda/api'
+import { STATUS_LABEL, normalizeStatus } from '../agenda/status'
+import { addDays, fmtTime, toDateStr } from '../agenda/time'
 import AppointmentForm from '../agenda/components/AppointmentForm'
 import ExpressForm from '../agenda/components/ExpressForm'
+import { chargeAppointment, listMovementsByDate } from '../cash/api'
+import ChargeForm from '../cash/components/ChargeForm'
+import QuickMovement from '../cash/components/QuickMovement'
+import { listProducts } from '../products/api'
+import { DEFAULT_HOURS, getHours } from '../settings/api'
+import { formatMoney } from '../../utils/format'
+import StaleCard from './components/StaleCard'
+import TurnoCard from './components/TurnoCard'
 import styles from './DashboardPage.module.css'
 
 const dateLabel = (date) =>
@@ -20,68 +33,202 @@ const dateLabel = (date) =>
     month: 'long',
   }).format(date)
 
-const getStartMin = (hours) => {
-  const now = new Date()
-  const next = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15
-  return Math.min(Math.max(next, hours.open), hours.close - 30)
+const minutesNow = () => {
+  const n = new Date()
+  return n.getHours() * 60 + n.getMinutes()
+}
+
+// Balance con signo delante del $: +$12.000 / -$3.000 / $0
+const signedMoney = (n) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${formatMoney(Math.abs(n))}`
+
+// Días hacia atrás que se revisan para cancelar turnos agendados que nunca se iniciaron.
+const SWEEP_DAYS = 14
+
+const STATUS_CLASS = {
+  scheduled: 'statusScheduled',
+  in_progress: 'statusCurrent',
+  completed: 'statusDone',
+  cancelled: 'statusCancelled',
 }
 
 export default function DashboardPage() {
   const { business } = useBusiness()
   const [items, setItems] = useState([])
+  const [movements, setMovements] = useState([])
+  const [stale, setStale] = useState([]) // turnos en curso de días anteriores sin cobrar
   const [barbers, setBarbers] = useState([])
   const [hours, setHours] = useState(DEFAULT_HOURS)
-  const [loading, setLoading] = useState(true)
+  const [products, setProducts] = useState([]) // artículos activos de "Otros" (conceptos de ingreso)
+  const [loaded, setLoaded] = useState(null)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
-  const [modal, setModal] = useState(null)
+  const [modal, setModal] = useState(null) // 'express' | 'movement' | null
+  const [charging, setCharging] = useState(null) // turno que se está cobrando
+  const [editing, setEditing] = useState(null) // turno que se está editando
+  const [busyId, setBusyId] = useState(null)
+  const [nowMin, setNowMin] = useState(minutesNow)
 
   const today = toDateStr(new Date())
-  const now = new Date().getHours() * 60 + new Date().getMinutes()
   const activeBarbers = barbers.filter((barber) => barber.active)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const [appointments, barberList, businessHours] = await Promise.all([
-        listByDate(business.id, today),
-        listBarbers(business.id),
-        getHours(business.id),
-      ])
-      setItems(appointments)
-      setBarbers(barberList)
-      setHours(businessHours)
-    } catch {
-      setError('No se pudo cargar la actividad de hoy. Actualizá la página para intentar nuevamente.')
-    } finally {
-      setLoading(false)
-    }
-  }, [business.id, today, refreshKey])
+  const colorOf = (id) => barbers.find((b) => b.id === id)?.color
 
   useEffect(() => {
-    load()
-  }, [load])
+    const id = setInterval(() => setNowMin(minutesNow()), 60000)
+    return () => clearInterval(id)
+  }, [])
+
+  // Barberos, horario laboral y artículos de "Otros": una sola carga por visita (no se vuelven a leer
+  // al refrescar). Si fallan los artículos, Inicio sigue andando sin ellos.
+  useEffect(() => {
+    Promise.all([
+      listBarbers(business.id),
+      getHours(business.id),
+      listProducts(business.id).catch(() => []),
+    ])
+      .then(([list, businessHours, items]) => {
+        setBarbers(list)
+        setHours(businessHours)
+        setProducts(items)
+      })
+      .catch(() => setError('No se pudieron cargar los barberos. Actualizá la página.'))
+  }, [business.id])
+
+  // Una vez por día y por dispositivo: cancela los turnos agendados de días anteriores que nunca se
+  // iniciaron (desde la última revisión, hasta SWEEP_DAYS atrás).
+  useEffect(() => {
+    const storeKey = `bm:swept:${business.id}`
+    let last = ''
+    try {
+      last = localStorage.getItem(storeKey) || ''
+    } catch {
+      // sin almacenamiento: se revisa en cada carga
+    }
+    if (last === today) return
+    const oldest = addDays(today, -SWEEP_DAYS)
+    expireScheduled(business.id, last > oldest ? last : oldest, addDays(today, -1))
+      .then(() => {
+        try {
+          localStorage.setItem(storeKey, today)
+        } catch {
+          // sin almacenamiento: se revisa en cada carga
+        }
+      })
+      .catch(() => {
+        // se reintenta en la próxima carga
+      })
+  }, [business.id, today])
+
+  // Cargando = todavía no llegó la respuesta de esta carga (mismo patrón que AgendaPage).
+  const key = `${business.id}|${today}|${refreshKey}`
+  const loading = loaded !== key
+
+  useEffect(() => {
+    let off = false
+    Promise.all([
+      listByDate(business.id, today),
+      listMovementsByDate(business.id, today),
+      listInProgress(business.id),
+    ])
+      .then(([appointments, moves, running]) => {
+        if (off) return
+        setItems(appointments)
+        setMovements(moves)
+        setStale(
+          running
+            .filter((a) => a.date < today)
+            .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin)
+        )
+        setError('')
+        setLoaded(key)
+      })
+      .catch(() => {
+        if (off) return
+        setError('No se pudo cargar la actividad de hoy. Actualizá la página para intentar nuevamente.')
+        setLoaded(key)
+      })
+    return () => {
+      off = true
+    }
+  }, [business.id, today, key])
 
   const stats = useMemo(() => {
-    const completed = items.filter((item) => item.status === 'completed')
-    const inProgress = items.filter(
-      (item) => item.status !== 'completed' && item.startMin <= now && now < item.endMin
-    )
-    const pendingPayment = completed.filter((item) => item.paymentStatus === 'pending')
-    const upcoming = items.filter(
-      (item) => item.status !== 'completed' && item.startMin > now
-    )
-    return { completed, inProgress, pendingPayment, upcoming }
-  }, [items, now])
+    const live = items.filter((i) => normalizeStatus(i.status) !== 'cancelled')
+    return {
+      total: live.length,
+      completed: live.filter((i) => normalizeStatus(i.status) === 'completed').length,
+      inProgress: live.filter((i) => normalizeStatus(i.status) === 'in_progress').length,
+      // Balance del día: ingresos menos egresos
+      balance: movements.reduce(
+        (sum, m) => sum + (m.type === 'expense' ? -(m.amount || 0) : m.amount || 0),
+        0
+      ),
+    }
+  }, [items, movements])
+
+  // Ahora: turnos en curso o cuya hora es esta (puede haber uno por barbero).
+  // Próximo: el único turno pendiente más cercano, que todavía no es su hora.
+  // Con logins por barbero, el filtro por barbero se agrega acá.
+  const { current, next } = useMemo(() => {
+    const open = items.filter((i) => ['scheduled', 'in_progress'].includes(normalizeStatus(i.status)))
+    const isCurrent = (i) =>
+      normalizeStatus(i.status) === 'in_progress' || (i.startMin <= nowMin && nowMin < i.endMin)
+    const byStart = (a, b) => a.startMin - b.startMin
+    return {
+      current: open.filter(isCurrent).sort(byStart),
+      next: open.filter((i) => !isCurrent(i) && i.startMin > nowMin).sort(byStart)[0] ?? null,
+    }
+  }, [items, nowMin])
+
+  const patchItem = (id, data) =>
+    setItems((list) => list.map((i) => (i.id === id ? { ...i, ...data } : i)))
+
+  const run = async (id, fn) => {
+    setBusyId(id)
+    setError('')
+    try {
+      await fn()
+    } catch {
+      setError('No se pudo completar la acción. Probá de nuevo.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const start = (a) =>
+    run(a.id, async () => {
+      await startAppointment(business.id, a.id)
+      patchItem(a.id, { status: 'in_progress' })
+    })
+
+  const cancel = (a) =>
+    run(a.id, async () => {
+      await cancelAppointment(business.id, a.id)
+      patchItem(a.id, { status: 'cancelled' })
+      setStale((list) => list.filter((i) => i.id !== a.id))
+    })
+
+  // Si falla, ChargeForm muestra el error y el modal sigue abierto.
+  const charge = async ({ amount, method }) => {
+    const { movement, endMin } = await chargeAppointment(business.id, charging, { amount, method })
+    patchItem(charging.id, {
+      status: 'completed',
+      paymentStatus: 'paid',
+      paidAmount: amount,
+      paymentMethod: method,
+      endMin,
+    })
+    setStale((list) => list.filter((i) => i.id !== charging.id))
+    setMovements((list) => [...list, movement])
+    setCharging(null)
+  }
 
   const refresh = () => {
     setModal(null)
     setRefreshKey((value) => value + 1)
   }
 
-  const openSchedule = () => setModal('schedule')
   const openExpress = () => setModal('express')
+  const openMovement = () => setModal('movement')
 
   return (
     <div className={styles.page}>
@@ -92,35 +239,40 @@ export default function DashboardPage() {
           <p className={styles.date}>{dateLabel(new Date())}</p>
         </div>
         <div className={styles.headerActions}>
-          <Button onClick={openSchedule}>
-            <Icon name="calendarPlus" size={17} />
-            Agendar turno
-          </Button>
           <Button primary onClick={openExpress}>
             <Icon name="bolt" size={17} />
-            Atención espontánea
+            Turno express
           </Button>
         </div>
       </header>
 
       {error && <div className={styles.error}>{error}</div>}
 
+      {!loading && stale.length > 0 && (
+        <StaleCard items={stale} busyId={busyId} onCharge={(a) => setCharging(a)} onCancel={cancel} />
+      )}
+
       <section className={styles.metrics} aria-label="Resumen de hoy">
         <article className={styles.metric}>
           <span className={styles.metricIcon}><Icon name="calendar" /></span>
-          <div><span className={styles.metricLabel}>Turnos de hoy</span><strong>{loading ? '—' : items.length}</strong></div>
+          <div><span className={styles.metricLabel}>Turnos de hoy</span><strong>{loading ? '—' : stats.total}</strong></div>
         </article>
         <article className={styles.metric}>
           <span className={`${styles.metricIcon} ${styles.green}`}><Icon name="trophy" /></span>
-          <div><span className={styles.metricLabel}>Completados</span><strong>{loading ? '—' : stats.completed.length}</strong></div>
+          <div><span className={styles.metricLabel}>Completados</span><strong>{loading ? '—' : stats.completed}</strong></div>
         </article>
         <article className={styles.metric}>
           <span className={`${styles.metricIcon} ${styles.orange}`}><Icon name="clock" /></span>
-          <div><span className={styles.metricLabel}>En curso</span><strong>{loading ? '—' : stats.inProgress.length}</strong></div>
+          <div><span className={styles.metricLabel}>En curso</span><strong>{loading ? '—' : stats.inProgress}</strong></div>
         </article>
         <article className={styles.metric}>
           <span className={`${styles.metricIcon} ${styles.pink}`}><Icon name="dollar" /></span>
-          <div><span className={styles.metricLabel}>Pendientes de cobro</span><strong>{loading ? '—' : stats.pendingPayment.length}</strong></div>
+          <div>
+            <span className={styles.metricLabel}>Balance del día</span>
+            <strong className={stats.balance > 0 ? styles.positive : stats.balance < 0 ? styles.negative : ''}>
+              {loading ? '—' : signedMoney(stats.balance)}
+            </strong>
+          </div>
         </article>
       </section>
 
@@ -140,25 +292,27 @@ export default function DashboardPage() {
             <div className={styles.emptyState}>
               <span><Icon name="calendar" size={24} /></span>
               <strong>La jornada todavía está libre</strong>
-              <p>Cuando registres un turno o una atención, aparecerá acá.</p>
-              <Button primary onClick={openSchedule}>Agendar primer turno</Button>
+              <p>Cuando registres un turno o un turno express, aparecerá acá.</p>
+              <Button primary onClick={openExpress}>Turno express</Button>
             </div>
           ) : (
             <div className={styles.activityList}>
               {items.map((item) => {
-                const completed = item.status === 'completed'
-                const current = !completed && item.startMin <= now && now < item.endMin
+                const status = normalizeStatus(item.status)
                 return (
-                  <article className={styles.activity} key={item.id}>
+                  <article
+                    className={`${styles.activity} ${status === 'cancelled' ? styles.cancelled : ''}`}
+                    key={item.id}
+                  >
                     <div className={styles.time}>{fmtTime(item.startMin)}<span>{fmtTime(item.endMin)}</span></div>
                     <div className={styles.activityMain}>
-                      <strong>{item.clientName || 'Atención espontánea'}</strong>
+                      <strong>{item.clientName || (item.type === 'express' ? 'Turno express' : 'Sin nombre')}</strong>
                       <span>{item.serviceName || 'Servicio sin especificar'}{item.barberName ? ` · ${item.barberName}` : ''}</span>
                     </div>
                     <div className={styles.activityAside}>
-                      <strong>{formatMoney(item.price || 0)}</strong>
-                      <span className={`${styles.status} ${completed ? styles.statusDone : current ? styles.statusCurrent : styles.statusScheduled}`}>
-                        {completed ? 'Completado' : current ? 'En curso' : 'Agendado'}
+                      <strong>{formatMoney(status === 'completed' ? item.paidAmount || 0 : item.price || 0)}</strong>
+                      <span className={`${styles.status} ${styles[STATUS_CLASS[status]]}`}>
+                        {STATUS_LABEL[status]}
                       </span>
                     </div>
                   </article>
@@ -171,38 +325,49 @@ export default function DashboardPage() {
         <aside className={styles.sideColumn}>
           <section className={styles.panel}>
             <div className={styles.panelHead}>
-              <div><h2>Pendientes de cobro</h2><p>Atenciones completadas sin pago registrado</p></div>
-              <Link to="/caja" className={styles.textLink}>Caja <Icon name="chevronRight" size={16} /></Link>
+              <div><h2>Turnos</h2><p>Turno actual y próximo</p></div>
+              <Link to="/agenda" className={styles.textLink}>Agenda <Icon name="chevronRight" size={16} /></Link>
             </div>
-            {loading ? <p className={styles.empty}>Cargando…</p> : stats.pendingPayment.length === 0 ? (
-              <p className={styles.empty}>No hay atenciones pendientes de cobro registradas.</p>
+            {loading ? (
+              <p className={styles.empty}>Cargando…</p>
             ) : (
-              <div className={styles.compactList}>
-                {stats.pendingPayment.map((item) => (
-                  <div className={styles.compactItem} key={item.id}>
-                    <div><strong>{item.clientName || 'Atención espontánea'}</strong><span>{item.serviceName || 'Servicio'}</span></div>
-                    <b>{formatMoney(item.price || 0)}</b>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <div><h2>Próximos turnos</h2><p>Lo que queda de la jornada</p></div>
-            </div>
-            {loading ? <p className={styles.empty}>Cargando…</p> : stats.upcoming.length === 0 ? (
-              <p className={styles.empty}>No hay más turnos pendientes para hoy.</p>
-            ) : (
-              <div className={styles.compactList}>
-                {stats.upcoming.slice(0, 4).map((item) => (
-                  <div className={styles.compactItem} key={item.id}>
-                    <div><strong>{item.clientName || 'Atención espontánea'}</strong><span>{fmtTime(item.startMin)} · {item.serviceName || 'Servicio'}</span></div>
-                    <span className={styles.upcomingDot} />
-                  </div>
-                ))}
-              </div>
+              <>
+                <div className={styles.slot}>
+                  <h3 className={styles.slotTitle}>Ahora</h3>
+                  {current.length === 0 ? (
+                    <p className={styles.noTurn}>Sin turnos en este momento</p>
+                  ) : (
+                    current.map((item) => (
+                      <TurnoCard
+                        key={item.id}
+                        mode="now"
+                        appointment={item}
+                        color={colorOf(item.barberId)}
+                        busy={busyId === item.id}
+                        onStart={() => start(item)}
+                        onCharge={() => setCharging(item)}
+                        onCancel={() => cancel(item)}
+                      />
+                    ))
+                  )}
+                </div>
+                <div className={styles.slot}>
+                  <h3 className={styles.slotTitle}>Próximo turno</h3>
+                  {next ? (
+                    <TurnoCard
+                      key={next.id}
+                      mode="next"
+                      appointment={next}
+                      color={colorOf(next.barberId)}
+                      busy={busyId === next.id}
+                      onCancel={() => cancel(next)}
+                      onEdit={() => setEditing(next)}
+                    />
+                  ) : (
+                    <p className={styles.noTurn}>No hay más turnos para hoy</p>
+                  )}
+                </div>
+              </>
             )}
           </section>
         </aside>
@@ -210,33 +375,57 @@ export default function DashboardPage() {
 
       <section className={styles.quickActions}>
         <div><h2>Acciones rápidas</h2><p>Accedé a las tareas habituales</p></div>
-        <button onClick={openExpress}><Icon name="bolt" /><span><strong>Registrar atención</strong><small>Cargar un corte al paso</small></span><Icon name="chevronRight" size={18} /></button>
-        <button onClick={openSchedule}><Icon name="calendarPlus" /><span><strong>Agendar turno</strong><small>Reservar un horario</small></span><Icon name="chevronRight" size={18} /></button>
-        <Link to="/clientes"><Icon name="users" /><span><strong>Clientes</strong><small>Consultar clientes</small></span><Icon name="chevronRight" size={18} /></Link>
-        <Link to="/caja"><Icon name="dollar" /><span><strong>Ir a Caja</strong><small>Consultar movimientos</small></span><Icon name="chevronRight" size={18} /></Link>
+        <Link to="/clientes"><Icon name="users" /><span><strong>Consultar clientes</strong><small>Buscar y ver clientes</small></span><Icon name="chevronRight" size={18} /></Link>
+        <Link to="/caja"><Icon name="dollar" /><span><strong>Consultar caja</strong><small>Ver movimientos</small></span><Icon name="chevronRight" size={18} /></Link>
+        <Link to="/agenda"><Icon name="calendar" /><span><strong>Ir a la agenda</strong><small>Turnos y horarios</small></span><Icon name="chevronRight" size={18} /></Link>
+        <button type="button" onClick={openMovement}><Icon name="plus" /><span><strong>Ingreso o egreso</strong><small>Registrar un movimiento</small></span><Icon name="chevronRight" size={18} /></button>
       </section>
 
-      {modal === 'schedule' && (
-        <Modal title="Agendar turno" icon="calendarPlus" wide onClose={() => setModal(null)}>
-          <AppointmentForm
-            date={today}
-            startMin={getStartMin(hours)}
+      {modal === 'express' && (
+        <Modal title="Turno express" icon="bolt" sheet onClose={() => setModal(null)}>
+          <ExpressForm
             barbers={activeBarbers}
             barberId={activeBarbers[0]?.id ?? null}
-            hours={hours}
             onSaved={refresh}
             onCancel={() => setModal(null)}
           />
         </Modal>
       )}
 
-      {modal === 'express' && (
-        <Modal title="Atención espontánea" icon="bolt" sheet onClose={() => setModal(null)}>
-          <ExpressForm
-            barbers={activeBarbers}
-            barberId={activeBarbers[0]?.id ?? null}
-            onSaved={refresh}
+      {modal === 'movement' && (
+        <Modal title="Movimiento rápido" icon="dollar" sheet onClose={() => setModal(null)}>
+          <QuickMovement
+            products={products}
+            onSaved={(movement) => {
+              setMovements((list) => [...list, movement])
+              setModal(null)
+            }}
             onCancel={() => setModal(null)}
+          />
+        </Modal>
+      )}
+
+      {editing && (
+        <Modal title="Editar turno" icon="calendar" wide onClose={() => setEditing(null)}>
+          <AppointmentForm
+            appointment={editing}
+            barbers={barbers.filter((b) => b.active || b.id === editing.barberId)}
+            hours={hours}
+            onSaved={() => {
+              setEditing(null)
+              refresh()
+            }}
+            onCancel={() => setEditing(null)}
+          />
+        </Modal>
+      )}
+
+      {charging && (
+        <Modal title="Cobrar turno" icon="dollar" sheet onClose={() => setCharging(null)}>
+          <ChargeForm
+            appointment={charging}
+            onCharge={charge}
+            onCancel={() => setCharging(null)}
           />
         </Modal>
       )}

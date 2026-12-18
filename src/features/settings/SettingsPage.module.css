@@ -44,6 +44,30 @@
   color: var(--ink);
 }
 
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.input {
+  flex: 1 1 200px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--ink);
+}
+
+.error {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 720px) {
   .page {
     padding: 16px;

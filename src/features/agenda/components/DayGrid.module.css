@@ -140,6 +140,16 @@
   opacity: 0.55;
 }
 
+.in_progress {
+  outline: 2px solid var(--bc);
+  outline-offset: -2px;
+}
+
+.cancelled {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
 .now {
   position: absolute;
   left: 0;

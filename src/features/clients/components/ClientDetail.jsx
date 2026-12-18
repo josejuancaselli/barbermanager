@@ -1,19 +1,68 @@
+import { useEffect, useMemo, useState } from 'react'
 import Avatar from '../../../components/ui/Avatar'
 import Button from '../../../components/ui/Button'
 import Icon from '../../../components/ui/Icon'
+import { useBusiness } from '../../../context/BusinessContext'
+import { listByClient } from '../../agenda/api'
+import { STATUS_LABEL, normalizeStatus } from '../../agenda/status'
+import { fmtTime } from '../../agenda/time'
+import { formatMoney } from '../../../utils/format'
 import styles from './ClientDetail.module.css'
 
 const formatDate = (d) => d.split('-').reverse().join('/')
 
-const STATS = [
-    { icon: 'calendar', label: 'Última visita' },
-    { icon: 'star', label: 'Visitas' },
-    { icon: 'dollar', label: 'Total gastado' },
-    { icon: 'trophy', label: 'Servicio más frecuente' },
-]
+const HISTORY_LIMIT = 10
+
+// Estadísticas de la ficha: solo cuentan los turnos completados (cobrados).
+// `items` viene ordenado del más reciente al más antiguo.
+function summarize(items) {
+    const done = items.filter((a) => normalizeStatus(a.status) === 'completed')
+    const counts = new Map()
+    done.forEach((a) => {
+        if (a.serviceName) counts.set(a.serviceName, (counts.get(a.serviceName) ?? 0) + 1)
+    })
+    // En empate gana el servicio más reciente (el Map conserva el orden de inserción)
+    let top = null
+    counts.forEach((n, name) => {
+        if (!top || n > top.n) top = { name, n }
+    })
+    return {
+        last: done[0]?.date ?? null,
+        visits: done.length,
+        total: done.reduce((sum, a) => sum + (a.paidAmount || 0), 0),
+        service: top?.name ?? null,
+    }
+}
 
 export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
+    const { business } = useBusiness()
     const archiveLabel = client.active ? 'Archivar' : 'Restaurar'
+    const [data, setData] = useState({ id: null, items: [], failed: false })
+    const [showAll, setShowAll] = useState(false)
+
+    // Una lectura por ficha abierta (al cambiar de cliente). Editar el cliente no vuelve a leer.
+    useEffect(() => {
+        let off = false
+        listByClient(business.id, client.id)
+            .then((items) => !off && setData({ id: client.id, items, failed: false }))
+            .catch(() => !off && setData({ id: client.id, items: [], failed: true }))
+        return () => {
+            off = true
+        }
+    }, [business.id, client.id])
+
+    const loading = data.id !== client.id
+    const items = useMemo(() => (loading ? [] : data.items), [loading, data.items])
+    const sum = useMemo(() => summarize(items), [items])
+    const shown = showAll ? items : items.slice(0, HISTORY_LIMIT)
+
+    const dash = (value) => (loading || data.failed ? '—' : value)
+    const STATS = [
+        { icon: 'calendar', label: 'Última visita', value: dash(sum.last ? formatDate(sum.last) : '—') },
+        { icon: 'star', label: 'Visitas', value: dash(sum.visits) },
+        { icon: 'dollar', label: 'Total gastado', value: dash(formatMoney(sum.total)) },
+        { icon: 'trophy', label: 'Servicio más frecuente', value: dash(sum.service ?? '—') },
+    ]
 
     return (
         <div>
@@ -62,7 +111,7 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                                 <Icon name={s.icon} size={18} />
                             </span>
                             <span className={styles.statLabel}>{s.label}</span>
-                            <strong className={styles.statValue}>—</strong>
+                            <strong className={styles.statValue}>{s.value}</strong>
                         </div>
                     ))}
                 </div>
@@ -87,7 +136,49 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                     <h3 className={styles.title}>
                         <Icon name="clock" /> Historial de atenciones
                     </h3>
-                    <p className={styles.empty}>Todavía no hay atenciones registradas.</p>
+                    {loading ? (
+                        <p className={styles.empty}>Cargando…</p>
+                    ) : data.failed ? (
+                        <p className={styles.empty}>No se pudo cargar el historial.</p>
+                    ) : items.length === 0 ? (
+                        <p className={styles.empty}>Todavía no hay atenciones registradas.</p>
+                    ) : (
+                        <>
+                            <ul className={styles.list}>
+                                {shown.map((a) => {
+                                    const status = normalizeStatus(a.status)
+                                    return (
+                                        <li
+                                            key={a.id}
+                                            className={`${styles.item} ${status === 'cancelled' ? styles.cancelled : ''}`}
+                                        >
+                                            <div className={styles.when}>
+                                                {formatDate(a.date)}
+                                                <span>{fmtTime(a.startMin)}</span>
+                                            </div>
+                                            <div className={styles.what}>
+                                                <strong>{a.serviceName || 'Servicio sin especificar'}</strong>
+                                                <span>{a.barberName || 'Sin barbero'}</span>
+                                            </div>
+                                            <div className={styles.how}>
+                                                <strong>
+                                                    {formatMoney(status === 'completed' ? a.paidAmount || 0 : a.price || 0)}
+                                                </strong>
+                                                <span className={`${styles.badge} ${styles[status]}`}>
+                                                    {STATUS_LABEL[status]}
+                                                </span>
+                                            </div>
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                            {items.length > HISTORY_LIMIT && (
+                                <Button onClick={() => setShowAll((v) => !v)}>
+                                    {showAll ? 'Ver menos' : `Ver todas (${items.length})`}
+                                </Button>
+                            )}
+                        </>
+                    )}
                 </section>
 
                 <div className={styles.note}>

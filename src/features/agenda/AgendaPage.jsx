@@ -68,7 +68,7 @@ export default function AgendaPage() {
     let off = false
     listByRange(business.id, from, to).then((r) => {
       if (!off) {
-        setItems(r)
+        setItems(r.filter((i) => i.status !== 'cancelled'))
         setLoaded(key)
       }
     })

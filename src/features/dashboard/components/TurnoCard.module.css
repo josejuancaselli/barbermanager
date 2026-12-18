@@ -1,0 +1,117 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--bc, var(--accent));
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card + .card {
+  margin-top: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.who strong {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.tag {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tagCurrent {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.tagDue {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.tagNext {
+  background: #eeeef3;
+  color: var(--muted);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.info li > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.info li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.info li > b {
+  flex: none;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--bc, var(--accent));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.confirm p {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 0.875rem;
+}

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { collection, doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { collection, doc, getDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { useAuth } from './AuthContext'
 
@@ -53,8 +53,13 @@ export function BusinessProvider({ children }) {
     setBusiness({ id: ref.id, ...data })
   }
 
+  const renameBusiness = async (name) => {
+    await updateDoc(doc(db, 'businesses', business.id), { name })
+    setBusiness((b) => ({ ...b, name }))
+  }
+
   return (
-    <BusinessContext.Provider value={{ business, loading, createBusiness }}>
+    <BusinessContext.Provider value={{ business, loading, createBusiness, renameBusiness }}>
       {children}
     </BusinessContext.Provider>
   )

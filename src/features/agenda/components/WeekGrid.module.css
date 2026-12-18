@@ -162,6 +162,10 @@
     color: var(--muted);
 }
 
+.cancelled {
+    background: #fbe9ea;
+    color: var(--danger);
+}
 .more {
     padding: 8px 0;
     border: 0;

@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
       await auth.currentUser.reload()
       setTick((t) => t + 1)
     },
-        logout: () => {
+    logout: () => {
       // La copia local de clientes no debe quedar en el dispositivo al cerrar sesión
       try {
         Object.keys(localStorage)

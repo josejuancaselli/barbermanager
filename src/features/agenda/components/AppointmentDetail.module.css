@@ -51,6 +51,16 @@
     color: var(--muted);
 }
 
+.in_progress {
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+}
+
+.cancelled {
+    background: #fbe9ea;
+    color: var(--danger);
+}
+
 .info {
     margin: 0;
     padding: 4px 16px;

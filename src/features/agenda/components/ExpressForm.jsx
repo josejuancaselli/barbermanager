@@ -5,7 +5,7 @@ import Icon from '../../../components/ui/Icon'
 import { useBusiness } from '../../../context/BusinessContext'
 import { formatDuration, formatMoney } from '../../../utils/format'
 import { listServices } from '../../services/api'
-import { createAppointment } from '../api'
+import { checkOverlap, createAppointment } from '../api'
 import { fmtTime, toDateStr } from '../time'
 import DurationMenu from './DurationMenu'
 import styles from './ExpressForm.module.css'
@@ -19,7 +19,8 @@ const nowSlot = () => {
     return Math.round((n.getHours() * 60 + n.getMinutes()) / 15) * 15
 }
 
-// Turno al paso: hoy, a la hora actual redondeada. Sin cliente y sin chequeo de superposición.
+// Turno al paso: hoy, a la hora actual redondeada. Sin cliente. No puede pisar otro turno del barbero
+// (los cancelados y los ya completados no cuentan).
 export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
     const { business } = useBusiness()
     const [services, setServices] = useState([])
@@ -65,6 +66,7 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
             const s = services.find((x) => x.id === serviceId)
             const b = barbers.find((x) => x.id === barber)
             const date = toDateStr(new Date())
+            await checkOverlap(business.id, date, start, start + duration, b?.id ?? null, undefined, true)
             await createAppointment(business.id, {
                 date,
                 startMin: start,
@@ -79,11 +81,18 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
                 price: value,
                 notes: '',
                 type: 'express',
+                status: 'in_progress',
             })
             onSaved(date, b?.id ?? null)
-        } catch {
+        } catch (err) {
             setSaving(false)
-            setError('No se pudo guardar el turno. Probá de nuevo.')
+            if (err.clash) {
+                const c = err.clash
+                const other = c.clientName || (c.type === 'express' ? 'otro turno express' : 'otro turno')
+                setError(`Se superpone con ${other} (${fmtTime(c.startMin)}–${fmtTime(c.endMin)}).`)
+            } else {
+                setError('No se pudo guardar el turno. Probá de nuevo.')
+            }
         }
     }
 
@@ -195,7 +204,7 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
                     Cancelar
                 </button>
                 <Button primary type="submit" disabled={saving}>
-                    <Icon name="check" size={18} />
+                    
                     {saving ? 'Guardando…' : 'Guardar corte al paso'}
                 </Button>
             </div>

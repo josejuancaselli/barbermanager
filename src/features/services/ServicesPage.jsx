@@ -6,6 +6,7 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import ServiceDetail from './components/ServiceDetail'
 import ServiceForm from './components/ServiceForm'
+import OthersSection from '../products/components/OthersSection'
 import { formatDuration, formatMoney } from '../../utils/format'
 import { listServices, createService, updateService, deleteService } from './api'
 import styles from './ServicesPage.module.css'
@@ -195,6 +196,8 @@ export default function ServicesPage() {
           <Icon name="plus" size={18} /> Nuevo servicio
         </Button>
       </div>
+
+        <OthersSection />
 
       {editing && (
         <Modal title={editing.id ? 'Editar servicio' : 'Nuevo servicio'} onClose={() => setEditing(null)}>
