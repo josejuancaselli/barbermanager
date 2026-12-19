@@ -19,6 +19,7 @@ import ExpressForm from '../agenda/components/ExpressForm'
 import { chargeAppointment, listMovementsByDate } from '../cash/api'
 import ChargeForm from '../cash/components/ChargeForm'
 import QuickMovement from '../cash/components/QuickMovement'
+import { listExpenseCategories } from '../expenses/api'
 import { listProducts } from '../products/api'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
 import { formatMoney } from '../../utils/format'
@@ -58,13 +59,15 @@ export default function DashboardPage() {
   const [stale, setStale] = useState([]) // turnos en curso de días anteriores sin cobrar
   const [barbers, setBarbers] = useState([])
   const [hours, setHours] = useState(DEFAULT_HOURS)
-  const [products, setProducts] = useState([]) // artículos activos de "Otros" (conceptos de ingreso)
+  const [products, setProducts] = useState([]) // artículos de "Otros" (conceptos de ingreso)
+  const [expenseCategories, setExpenseCategories] = useState([]) // conceptos de egreso (Configuración)
   const [loaded, setLoaded] = useState(null)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
   const [modal, setModal] = useState(null) // 'express' | 'movement' | null
   const [charging, setCharging] = useState(null) // turno que se está cobrando
   const [editing, setEditing] = useState(null) // turno que se está editando
+  const [closing, setClosing] = useState(null) // turno vencido que se está cerrando (cobrar o cancelar)
   const [busyId, setBusyId] = useState(null)
   const [nowMin, setNowMin] = useState(minutesNow)
 
@@ -84,11 +87,13 @@ export default function DashboardPage() {
       listBarbers(business.id),
       getHours(business.id),
       listProducts(business.id).catch(() => []),
+      listExpenseCategories(business.id).catch(() => []),
     ])
-      .then(([list, businessHours, items]) => {
+      .then(([list, businessHours, items, categories]) => {
         setBarbers(list)
         setHours(businessHours)
         setProducts(items)
+        setExpenseCategories(categories)
       })
       .catch(() => setError('No se pudieron cargar los barberos. Actualizá la página.'))
   }, [business.id])
@@ -156,7 +161,6 @@ export default function DashboardPage() {
     return {
       total: live.length,
       completed: live.filter((i) => normalizeStatus(i.status) === 'completed').length,
-      inProgress: live.filter((i) => normalizeStatus(i.status) === 'in_progress').length,
       // Balance del día: ingresos menos egresos
       balance: movements.reduce(
         (sum, m) => sum + (m.type === 'expense' ? -(m.amount || 0) : m.amount || 0),
@@ -165,19 +169,26 @@ export default function DashboardPage() {
     }
   }, [items, movements])
 
-  // Ahora: turnos en curso o cuya hora es esta (puede haber uno por barbero).
+  // Ahora: turnos en curso o cuya hora es esta, mientras no hayan terminado (puede haber uno por barbero).
   // Próximo: el único turno pendiente más cercano, que todavía no es su hora.
+  // Vencidos: turnos abiertos (agendados o en curso) cuya hora de fin ya pasó; hay que cobrarlos o cancelarlos.
   // Con logins por barbero, el filtro por barbero se agrega acá.
-  const { current, next } = useMemo(() => {
+  const { current, next, expired } = useMemo(() => {
     const open = items.filter((i) => ['scheduled', 'in_progress'].includes(normalizeStatus(i.status)))
+    const isExpired = (i) => i.endMin <= nowMin
     const isCurrent = (i) =>
-      normalizeStatus(i.status) === 'in_progress' || (i.startMin <= nowMin && nowMin < i.endMin)
+      !isExpired(i) && (normalizeStatus(i.status) === 'in_progress' || i.startMin <= nowMin)
     const byStart = (a, b) => a.startMin - b.startMin
     return {
       current: open.filter(isCurrent).sort(byStart),
-      next: open.filter((i) => !isCurrent(i) && i.startMin > nowMin).sort(byStart)[0] ?? null,
+      next: open.filter((i) => !isExpired(i) && !isCurrent(i) && i.startMin > nowMin).sort(byStart)[0] ?? null,
+      expired: open.filter(isExpired).sort(byStart),
     }
   }, [items, nowMin])
+
+  // Sin cerrar: los vencidos de hoy más los en curso de días anteriores.
+  const unclosed = useMemo(() => [...stale, ...expired], [stale, expired])
+  const expiredIds = useMemo(() => new Set(expired.map((i) => i.id)), [expired])
 
   const patchItem = (id, data) =>
     setItems((list) => list.map((i) => (i.id === id ? { ...i, ...data } : i)))
@@ -248,10 +259,6 @@ export default function DashboardPage() {
 
       {error && <div className={styles.error}>{error}</div>}
 
-      {!loading && stale.length > 0 && (
-        <StaleCard items={stale} busyId={busyId} onCharge={(a) => setCharging(a)} onCancel={cancel} />
-      )}
-
       <section className={styles.metrics} aria-label="Resumen de hoy">
         <article className={styles.metric}>
           <span className={styles.metricIcon}><Icon name="calendar" /></span>
@@ -263,7 +270,7 @@ export default function DashboardPage() {
         </article>
         <article className={styles.metric}>
           <span className={`${styles.metricIcon} ${styles.orange}`}><Icon name="clock" /></span>
-          <div><span className={styles.metricLabel}>En curso</span><strong>{loading ? '—' : stats.inProgress}</strong></div>
+          <div><span className={styles.metricLabel}>Sin cobrar</span><strong>{loading ? '—' : unclosed.length}</strong></div>
         </article>
         <article className={styles.metric}>
           <span className={`${styles.metricIcon} ${styles.pink}`}><Icon name="dollar" /></span>
@@ -311,9 +318,23 @@ export default function DashboardPage() {
                     </div>
                     <div className={styles.activityAside}>
                       <strong>{formatMoney(status === 'completed' ? item.paidAmount || 0 : item.price || 0)}</strong>
-                      <span className={`${styles.status} ${styles[STATUS_CLASS[status]]}`}>
-                        {STATUS_LABEL[status]}
-                      </span>
+                      {expiredIds.has(item.id) ? (
+                        <>
+                          <span className={`${styles.status} ${styles.statusUnclosed}`}>Sin cerrar</span>
+                          <button
+                            type="button"
+                            className={styles.closeBtn}
+                            disabled={busyId === item.id}
+                            onClick={() => setClosing(item)}
+                          >
+                            Cerrar
+                          </button>
+                        </>
+                      ) : (
+                        <span className={`${styles.status} ${styles[STATUS_CLASS[status]]}`}>
+                          {STATUS_LABEL[status]}
+                        </span>
+                      )}
                     </div>
                   </article>
                 )
@@ -323,6 +344,15 @@ export default function DashboardPage() {
         </section>
 
         <aside className={styles.sideColumn}>
+          {!loading && unclosed.length > 0 && (
+            <StaleCard
+              items={unclosed}
+              today={today}
+              busyId={busyId}
+              onCharge={(a) => setCharging(a)}
+              onCancel={cancel}
+            />
+          )}
           <section className={styles.panel}>
             <div className={styles.panelHead}>
               <div><h2>Turnos</h2><p>Turno actual y próximo</p></div>
@@ -396,6 +426,7 @@ export default function DashboardPage() {
         <Modal title="Movimiento rápido" icon="dollar" sheet onClose={() => setModal(null)}>
           <QuickMovement
             products={products}
+            expenseCategories={expenseCategories}
             onSaved={(movement) => {
               setMovements((list) => [...list, movement])
               setModal(null)
@@ -417,6 +448,40 @@ export default function DashboardPage() {
             }}
             onCancel={() => setEditing(null)}
           />
+        </Modal>
+      )}
+
+      {closing && (
+        <Modal title="Cerrar turno" icon="clock" sheet onClose={() => setClosing(null)}>
+          <p className={styles.closeText}>
+            <b>{closing.clientName || (closing.type === 'express' ? 'Turno express' : 'Sin nombre')}</b>
+            {' · '}
+            {closing.serviceName || 'Sin servicio'} · {formatMoney(closing.price || 0)} ({fmtTime(closing.startMin)} a{' '}
+            {fmtTime(closing.endMin)}). ¿Qué pasó con este turno?
+          </p>
+          <div className={styles.closeActions}>
+            <Button
+              danger
+              onClick={() => {
+                const a = closing
+                setClosing(null)
+                cancel(a)
+              }}
+            >
+              Cancelar turno
+            </Button>
+            <Button
+              primary
+              onClick={() => {
+                const a = closing
+                setClosing(null)
+                setCharging(a)
+              }}
+            >
+              <Icon name="dollar" size={16} />
+              Cobrar
+            </Button>
+          </div>
         </Modal>
       )}
 

@@ -34,7 +34,11 @@
 .statusCurrent { color: #6047c7; background: var(--panel); }
 .statusScheduled { color: #8a641e; background: #fff4dc; }
 .statusCancelled { color: #a3262e; background: #fdecee; }
-
+.statusUnclosed { color: var(--warn-ink); background: var(--warn-bg); }
+.closeBtn { padding: 3px 9px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface, #fff); color: var(--accent); font: inherit; font-size: .72rem; font-weight: 650; cursor: pointer; }
+.closeBtn:disabled { opacity: .5; cursor: default; }
+.closeText { margin: 0 0 18px; color: var(--ink); font-size: .9rem; line-height: 1.5; }
+.closeActions { display: flex; justify-content: flex-end; gap: 10px; }
 .activity.cancelled { opacity: .55; }
 .activity.cancelled .activityMain strong { text-decoration: line-through; }
 .sideColumn { display: flex; flex-direction: column; gap: 16px; }

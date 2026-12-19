@@ -5,17 +5,18 @@ import { formatMoney } from '../../../utils/format'
 import { dayNum, dayShort, fmtTime } from '../../agenda/time'
 import styles from './StaleCard.module.css'
 
-// Turnos que quedaron "en curso" en días anteriores sin cobrarse: hay que cobrarlos o cancelarlos.
-export default function StaleCard({ items, busyId, onCharge, onCancel }) {
+// Turnos sin cerrar: los de hoy cuya hora ya terminó y los de días anteriores que quedaron en curso.
+// Hay que cobrarlos o cancelarlos.
+export default function StaleCard({ items, today, busyId, onCharge, onCancel }) {
   const [confirmId, setConfirmId] = useState(null)
 
   return (
-    <section className={styles.box} aria-label="Turnos sin cobrar de días anteriores">
+    <section className={styles.box} aria-label="Turnos sin cerrar">
       <div className={styles.head}>
         <Icon name="info" size={20} />
         <div>
-          <h2>Turnos sin cobrar de días anteriores</h2>
-          <p>Quedaron en curso. Cobralos o cancelalos para cerrarlos.</p>
+          <h2>Turnos sin cerrar</h2>
+          <p>Ya terminaron. Cobralos o cancelalos para cerrarlos.</p>
         </div>
       </div>
 
@@ -26,7 +27,7 @@ export default function StaleCard({ items, busyId, onCharge, onCancel }) {
           return (
             <div className={styles.row} key={a.id}>
               <div className={styles.date}>
-                {dayShort(a.date)} {dayNum(a.date)}
+                {a.date === today ? 'Hoy' : `${dayShort(a.date)} ${dayNum(a.date)}`}
                 <span>{fmtTime(a.startMin)}</span>
               </div>
               <div className={styles.main}>

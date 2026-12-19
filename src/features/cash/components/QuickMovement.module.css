@@ -90,6 +90,31 @@
   color: #fff;
 }
 
+.dateBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dateBtn span {
+  flex: 1;
+  text-align: left;
+}
+
+.dateBtn.open {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
 .hint {
   margin: -8px 0 0;
   color: var(--muted);

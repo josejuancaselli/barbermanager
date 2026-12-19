@@ -1,8 +1,8 @@
 import {
-  addDoc,
   collection,
   doc,
   getDocs,
+  onSnapshot,
   query,
   serverTimestamp,
   where,
@@ -21,15 +21,64 @@ export const METHOD_LABEL = Object.fromEntries(METHODS.map((m) => [m.value, m.la
 
 const movements = (businessId) => collection(db, 'businesses', businessId, 'cash_movements')
 
+// Aviso de cambios en la caja: todo alta o baja de movimientos actualiza, en el mismo lote, el documento
+// `settings/cashSync` (fecha + quién lo hizo). Caja lo escucha (1 lectura por cambio) para mostrar el botón
+// "Actualizar" solo cuando otro dispositivo cambió algo. `CLIENT_ID` identifica a esta pestaña.
+// Toda escritura nueva sobre cash_movements debe llamar a `touchCash(batch, businessId)`.
+const CLIENT_ID = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
+const syncRef = (businessId) => doc(db, 'businesses', businessId, 'settings', 'cashSync')
+const touchCash = (batch, businessId) =>
+  batch.set(syncRef(businessId), { changedAt: serverTimestamp(), by: CLIENT_ID })
+
+// Llama a `onOtherChange` cuando otro dispositivo (u otra pestaña) agregó o eliminó movimientos.
+// Devuelve la función para dejar de escuchar. Ignora lo escrito por esta misma pestaña.
+export function watchCashChanges(businessId, onOtherChange) {
+  let ready = false
+  return onSnapshot(
+    syncRef(businessId),
+    (snap) => {
+      if (snap.metadata.hasPendingWrites) return
+      if (!ready) {
+        ready = true // primera respuesta: punto de partida
+        return
+      }
+      if (snap.data()?.by !== CLIENT_ID) onOtherChange()
+    },
+    () => {
+      // si el aviso falla, el usuario puede seguir usando Caja (sin botón automático)
+    }
+  )
+}
+
 export async function listMovementsByDate(businessId, date) {
   const snap = await getDocs(query(movements(businessId), where('date', '==', date)))
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
+// Movimientos entre dos fechas ('YYYY-MM-DD', ambas incluidas). Una lectura por movimiento.
+export async function listMovementsByRange(businessId, from, to) {
+  const snap = await getDocs(
+    query(movements(businessId), where('date', '>=', from), where('date', '<=', to))
+  )
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
+
+// Elimina un movimiento. Si era el cobro de un turno, el turno no se modifica (queda completado).
+export async function deleteMovement(businessId, id) {
+  const batch = writeBatch(db)
+  batch.delete(doc(db, 'businesses', businessId, 'cash_movements', id))
+  touchCash(batch, businessId)
+  await batch.commit()
+}
+
 // Movimiento manual (venta de gaseosa, pago a proveedor, etc.). Devuelve el movimiento guardado.
 export async function addMovement(businessId, data) {
   const movement = { source: 'manual', appointmentId: null, barberId: null, ...data }
-  const ref = await addDoc(movements(businessId), { ...movement, createdAt: serverTimestamp() })
+  const ref = doc(movements(businessId))
+  const batch = writeBatch(db)
+  batch.set(ref, { ...movement, createdAt: serverTimestamp() })
+  touchCash(batch, businessId)
+  await batch.commit()
   return { id: ref.id, ...movement }
 }
 
@@ -55,6 +104,8 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
     note: '',
     appointmentId: appointment.id,
     barberId: appointment.barberId ?? null,
+    barberName: appointment.barberName || '',
+    clientName: appointment.clientName || '',
     date: toDateStr(new Date()),
   }
   const movementRef = doc(movements(businessId))
@@ -68,6 +119,7 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
     endMin,
   })
   batch.set(movementRef, { ...movement, createdAt: serverTimestamp() })
+  touchCash(batch, businessId)
   await batch.commit()
   return { movement: { id: movementRef.id, ...movement }, endMin }
 }

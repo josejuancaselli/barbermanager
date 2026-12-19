@@ -1,0 +1,528 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+
+.sub {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sign {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rangeText {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.dateBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.dateBtn.open {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+}
+
+.metricIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--panel);
+}
+
+.metricIcon.green {
+  color: #16845a;
+  background: #e6f6ee;
+}
+
+.metricIcon.red {
+  color: var(--danger);
+  background: #fdecee;
+}
+
+.metricIcon.orange {
+  color: #b66a12;
+  background: #fff2df;
+}
+
+.metricLabel {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.metric strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+}
+
+.metric small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.metric strong.positive,
+.amount.positive {
+  color: #16845a;
+}
+
+.metric strong.negative,
+.amount.negative {
+  color: var(--danger);
+}
+
+.methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.methods b {
+  color: var(--ink);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+}
+
+.panelHead {
+  margin-bottom: 14px;
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.panelHead p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.searchWrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seg button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.seg button.on {
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1.6fr) minmax(0, 2.4fr) 112px 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* En escritorio, las tres celdas (barbero, fecha, medio) son columnas de la misma fila. */
+.cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px 100px;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.cells span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thead {
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.headCells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px 100px;
+  gap: 12px;
+}
+
+.right {
+  text-align: right;
+}
+
+.ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.ico.up {
+  color: #16845a;
+  background: #e6f6ee;
+}
+
+.ico.down {
+  color: var(--danger);
+  background: #fdecee;
+}
+
+.concept {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.concept strong {
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.concept small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  font-size: 0.875rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.del {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.del:hover {
+  background: #fdecee;
+  color: var(--danger);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-top: 14px;
+}
+
+.empty {
+  margin: 0;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.dist {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  padding: 10px 0;
+  font-size: 0.85rem;
+}
+
+.dist .bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--panel);
+}
+
+.dist .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.dist small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.error {
+  padding: 12px 14px;
+  border: 1px solid #f1c4c4;
+  border-radius: 9px;
+  background: #fff0f0;
+  color: var(--danger);
+  font-size: 0.82rem;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.notice {
+  padding: 10px 14px;
+  border: 1px solid #f2dca4;
+  border-radius: 9px;
+  background: #fff8e8;
+  color: var(--warn-ink);
+  font-size: 0.82rem;
+}
+
+.errorText {
+  margin: 0 0 12px;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.confirmText {
+  margin: 0 0 16px;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 1050px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: 14px;
+    padding-bottom: 24px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .headerActions button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .metrics {
+    gap: 9px;
+  }
+
+  .metric {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .metricIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .metric strong {
+    font-size: 1.2rem;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .thead {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 34px minmax(0, 1fr) auto 34px;
+    grid-template-areas:
+      'ico concept amount del'
+      'ico cells cells del';
+    gap: 4px 10px;
+  }
+
+  .row > .ico {
+    grid-area: ico;
+  }
+
+  .row > .concept {
+    grid-area: concept;
+  }
+
+  .row > .amount {
+    grid-area: amount;
+  }
+
+  .row > .del {
+    grid-area: del;
+  }
+
+  .cells {
+    grid-area: cells;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    font-size: 0.75rem;
+  }
+}

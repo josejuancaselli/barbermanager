@@ -38,6 +38,7 @@ export default function Select({
   onChange,
   options,
   label,
+  placeholder = '',
   variant = 'field',
   align = 'left',
   className = '',
@@ -57,7 +58,7 @@ export default function Select({
           onClick={toggle}
         >
           {current?.color && <i style={{ background: current.color }} />}
-          <span>{current?.label ?? ''}</span>
+          <span className={current ? '' : styles.placeholder}>{current?.label ?? placeholder}</span>
           <Icon name="chevronDown" size={16} />
         </button>
       )}

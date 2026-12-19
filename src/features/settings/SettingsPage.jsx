@@ -4,6 +4,7 @@ import { useBusiness } from '../../context/BusinessContext'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import BarbersCard from '../barbers/components/BarbersCard'
+import ExpenseCategoriesCard from '../expenses/components/ExpenseCategoriesCard'
 import HoursCard from './components/HoursCard'
 import styles from './SettingsPage.module.css'
 
@@ -34,53 +35,57 @@ export default function SettingsPage() {
     <div className={styles.page}>
       <h1>Configuración</h1>
 
-      <section className={styles.card}>
-        <h2>
-          <Icon name="info" /> Negocio
-        </h2>
-        <dl>
-          <dt>Nombre</dt>
-          <dd>
-            {name === null ? (
-              <span className={styles.nameRow}>
-                {business.name}
-                <Button
-                  onClick={() => {
-                    setError('')
-                    setName(business.name)
-                  }}
-                >
-                  <Icon name="pencil" size={16} /> Editar
-                </Button>
-              </span>
-            ) : (
-              <form className={styles.nameRow} onSubmit={save}>
-                <input
-                  className={styles.input}
-                  aria-label="Nombre del negocio"
-                  value={name}
-                  maxLength={60}
-                  autoFocus
-                  onChange={(e) => setName(e.target.value)}
-                />
-                <Button type="button" disabled={saving} onClick={() => setName(null)}>
-                  Cancelar
-                </Button>
-                <Button primary type="submit" disabled={saving || !name.trim()}>
-                  Guardar
-                </Button>
-              </form>
-            )}
-            {error && <span className={styles.error}>{error}</span>}
-          </dd>
-          <dt>Cuenta</dt>
-          <dd>{user.email}</dd>
-        </dl>
-      </section>
+      <div className={styles.grid}>
+        <section className={styles.card}>
+          <h2>
+            <Icon name="info" /> Negocio
+          </h2>
+          <dl>
+            <dt>Nombre</dt>
+            <dd>
+              {name === null ? (
+                <span className={styles.nameRow}>
+                  {business.name}
+                  <Button
+                    onClick={() => {
+                      setError('')
+                      setName(business.name)
+                    }}
+                  >
+                    <Icon name="pencil" size={16} /> Editar
+                  </Button>
+                </span>
+              ) : (
+                <form className={styles.nameRow} onSubmit={save}>
+                  <input
+                    className={styles.input}
+                    aria-label="Nombre del negocio"
+                    value={name}
+                    maxLength={60}
+                    autoFocus
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                  <Button type="button" disabled={saving} onClick={() => setName(null)}>
+                    Cancelar
+                  </Button>
+                  <Button primary type="submit" disabled={saving || !name.trim()}>
+                    Guardar
+                  </Button>
+                </form>
+              )}
+              {error && <span className={styles.error}>{error}</span>}
+            </dd>
+            <dt>Cuenta</dt>
+            <dd>{user.email}</dd>
+          </dl>
+        </section>
 
-      <HoursCard />
+        <HoursCard />
 
-      <BarbersCard />
+        <BarbersCard />
+
+        <ExpenseCategoriesCard />
+      </div>
     </div>
   )
 }
