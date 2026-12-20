@@ -1,0 +1,410 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i,
+.tip i,
+.crossName i,
+.table i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* Ingresos vs egresos */
+.plot {
+  position: relative;
+  height: 220px;
+  margin-left: 46px;
+}
+
+.gridLine {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--line);
+}
+
+.gridLine span {
+  position: absolute;
+  top: -8px;
+  left: -46px;
+  width: 40px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-align: right;
+}
+
+.cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.col {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 6px;
+  outline: none;
+}
+
+.col.hot,
+.col:focus-visible {
+  background: var(--panel);
+}
+
+.inc,
+.exp {
+  display: block;
+  flex: 1;
+  max-width: 18px;
+  border-radius: 4px 4px 0 0;
+}
+
+.inc {
+  background: #16845a;
+}
+
+.exp {
+  background: #c8323a;
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgba(27, 26, 46, 0.14);
+  color: var(--ink);
+  font-size: 0.76rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.tipLeft {
+  left: 0;
+  transform: none;
+}
+
+.tipRight {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.xLabels {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 0 46px;
+}
+
+.xLabels span {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Dona */
+.donutBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.donut {
+  flex: none;
+  width: 170px;
+  height: 170px;
+}
+
+.donutLabel {
+  fill: var(--muted);
+  font-size: 7px;
+}
+
+.donutValue {
+  fill: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.donutLegend {
+  display: flex;
+  flex: 1 1 170px;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.donutLegend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.donutLegend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.donutLegend small {
+  grid-column: 2 / 4;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+/* Radar */
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.axisLabel {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.tableWrap {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.table th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 7px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+
+.table td:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+/* Cruce servicio × barbero */
+.crossRow {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.crossName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crossTrack {
+  min-width: 0;
+}
+
+.crossBar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.crossBar i {
+  display: block;
+  min-width: 3px;
+}
+
+.crossTotal {
+  font-size: 0.82rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Mapa de calor */
+.heatScroll {
+  overflow-x: auto;
+}
+
+.heat {
+  display: grid;
+  gap: 3px;
+}
+
+.heatHour {
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.heatDay {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.cell {
+  height: 26px;
+  border-radius: 5px;
+}
+
+.cell.peak {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.heatLegend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.heatLegend i {
+  width: 90px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, #fff), var(--accent));
+}
+
+/* Rankings */
+.rankList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rankTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+}
+
+.rankName {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankVal {
+  flex: none;
+  white-space: nowrap;
+}
+
+.rankVal small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.rankTrack {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #eeedf6;
+}
+
+.rankTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+@media (max-width: 720px) {
+  .plot {
+    height: 190px;
+  }
+
+  .crossRow {
+    grid-template-columns: 80px 1fr;
+  }
+
+  .crossTotal {
+    grid-column: 2;
+    text-align: left;
+  }
+}

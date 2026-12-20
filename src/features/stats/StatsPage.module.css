@@ -1,0 +1,285 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e6f6ee;
+  color: #16734e;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16845a;
+}
+
+.sub {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.chips {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.chips button {
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.chips button:hover {
+  background: var(--panel);
+}
+
+.chips button.on,
+.chips button.on:hover {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rangeBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.rangeBtn.on {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.customRange {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.error {
+  padding: 12px 14px;
+  border: 1px solid #f1c4c4;
+  border-radius: 9px;
+  background: #fff0f0;
+  color: var(--danger);
+  font-size: 0.82rem;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+/* Tarjetas de fondo suave para dar ritmo al conjunto */
+.tint {
+  background: linear-gradient(165deg, var(--panel), var(--surface) 75%);
+  border-color: var(--panel-line);
+}
+
+/* Tamaños del bento: 4, 5, 7, 8 y 12 columnas; la tarjeta alta ocupa 2 filas */
+.s4 {
+  grid-column: span 4;
+}
+
+.s5 {
+  grid-column: span 5;
+}
+
+.s7 {
+  grid-column: span 7;
+}
+
+.s8 {
+  grid-column: span 8;
+}
+
+.s12 {
+  grid-column: span 12;
+}
+
+.tall {
+  grid-row: span 2;
+}
+
+.panelHead {
+  margin-bottom: 14px;
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.panelHead p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.empty {
+  margin: 0;
+  padding: 28px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 1050px) {
+  .s4,
+  .s5,
+  .s7,
+  .s8 {
+    grid-column: span 12;
+  }
+
+  .tall {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 14px;
+  }
+
+  .controls {
+    width: 100%;
+  }
+
+  .chips {
+    width: 100%;
+  }
+
+  .chips button {
+    flex: 1;
+    padding: 0 6px;
+  }
+}
+
+/* KPIs */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.kpiLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.kpi strong {
+  overflow: hidden;
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpi small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.kpi strong.pos {
+  color: #16845a;
+}
+
+.kpi strong.neg {
+  color: #c8323a;
+}

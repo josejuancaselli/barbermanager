@@ -1,0 +1,88 @@
+.split {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eeedf6;
+}
+
+.split i {
+  display: block;
+  min-width: 3px;
+}
+
+.splitLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.splitLegend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.splitLegend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.splitLegend small {
+  grid-column: 2 / 4;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.sectionLabel {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.gap {
+  height: 18px;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
