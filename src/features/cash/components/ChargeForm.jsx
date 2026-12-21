@@ -22,9 +22,13 @@ export default function ChargeForm({ appointment: a, onCharge, onCancel }) {
     setSaving(true)
     try {
       await onCharge({ amount: value, method })
-    } catch {
+    } catch (err) {
       setSaving(false)
-      setError('No se pudo registrar el cobro. Probá de nuevo.')
+      setError(
+        err?.code === 'state-changed'
+          ? 'Este turno ya fue cobrado o cancelado desde otro dispositivo. No se registró un segundo cobro.'
+          : 'No se pudo registrar el cobro. Probá de nuevo.'
+      )
     }
   }
 

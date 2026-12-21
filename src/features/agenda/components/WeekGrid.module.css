@@ -79,7 +79,7 @@
     border: 1px solid color-mix(in srgb, var(--bc) 45%, #fff);
     border-left: 4px solid var(--bc);
     border-radius: 10px;
-    background: color-mix(in srgb, var(--bc) 12%, #fff);
+       background: color-mix(in srgb, var(--bc) 14%, transparent);
     color: var(--ink);
     font: inherit;
     font-size: 0.75rem;
@@ -88,7 +88,42 @@
 }
 
 .item:hover {
-    background: color-mix(in srgb, var(--bc) 22%, #fff);
+    background: color-mix(in srgb, var(--bc) 24%, transparent);
+}
+
+.i_in_progress {
+    outline: 2px solid var(--bc);
+    outline-offset: -2px;
+}
+
+/* Completado: relleno sólido del color del barbero */
+.i_completed,
+.i_completed:hover {
+    border-color: var(--bc);
+    background: var(--bc);
+    color: #fff;
+}
+
+.i_completed .sv {
+    color: rgb(255 255 255 / 0.85);
+}
+
+.i_completed .sv i {
+    background: #fff !important;
+    color: var(--bc);
+}
+
+/* Cancelado: sin relleno, solo el contorno punteado */
+.i_cancelled,
+.i_cancelled:hover {
+    border: 1px dashed var(--bc);
+    border-left: 4px solid var(--bc);
+    background: transparent;
+    opacity: 0.7;
+}
+
+.i_cancelled strong {
+    text-decoration: line-through;
 }
 
 .top {
@@ -132,6 +167,7 @@
     font-size: 0.5625rem;
     font-style: normal;
     font-weight: 600;
+    line-height: 1;
 }
 
 .tag {

@@ -5,7 +5,9 @@ import Select from '../../components/ui/Select'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
-import { deleteAppointment, watchByRange } from './api'
+import { chargeAppointment } from '../cash/api'
+import ChargeForm from '../cash/components/ChargeForm'
+import { deleteAppointment, startAppointment, watchByRange } from './api'
 import { addDays, dayLabel, rangeLabel, toDateStr, weekStart } from './time'
 import AppointmentDetail from './components/AppointmentDetail'
 import AppointmentForm from './components/AppointmentForm'
@@ -39,6 +41,7 @@ export default function AgendaPage() {
   const [chooser, setChooser] = useState(false)
   const [selected, setSelected] = useState(null)
   const [editing, setEditing] = useState(false)
+  const [charging, setCharging] = useState(null) // turno que se está cobrando
   const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE).matches)
 
   const week = view === 'week'
@@ -125,6 +128,17 @@ export default function AgendaPage() {
   const remove = async (a) => {
     await deleteAppointment(business.id, a.id)
     setSelected(null)
+  }
+
+  // Iniciar y Cobrar (misma lógica que en Inicio). La grilla se actualiza sola con la escucha en vivo.
+  const start = async (a) => {
+    await startAppointment(business.id, a.id)
+    setSelected(null)
+  }
+
+  const charge = async ({ amount, method }) => {
+    await chargeAppointment(business.id, charging, { amount, method })
+    setCharging(null)
   }
 
   const step = week ? 7 : 1
@@ -300,7 +314,18 @@ export default function AgendaPage() {
             color={colorOf(selected.barberId)}
             onEdit={() => setEditing(true)}
             onDelete={() => remove(selected)}
+            onStart={() => start(selected)}
+            onCharge={() => {
+              setCharging(selected)
+              setSelected(null)
+            }}
           />
+        </Modal>
+      )}
+
+      {charging && (
+        <Modal title="Cobrar turno" icon="dollar" sheet onClose={() => setCharging(null)}>
+          <ChargeForm appointment={charging} onCharge={charge} onCancel={() => setCharging(null)} />
         </Modal>
       )}
 

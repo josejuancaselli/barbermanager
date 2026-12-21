@@ -28,7 +28,7 @@ export default function WeekGrid({ start, items, barbers, loading, onDay, onSele
               return (
                 <button
                   key={a.id}
-                  className={styles.item}
+                  className={`${styles.item} ${styles[`i_${status}`] ?? ''}`}
                   style={{ '--bc': colorOf(a.barberId) }}
                   onClick={() => onSelect(a)}
                 >
@@ -43,7 +43,7 @@ export default function WeekGrid({ start, items, barbers, loading, onDay, onSele
                     <em>{a.serviceName || 'Sin servicio'}</em>
                     {a.barberName && (
                       <i style={{ background: colorOf(a.barberId) }} title={a.barberName}>
-                        {a.barberName[0]}
+                        {a.barberName.trim()[0]?.toUpperCase()}
                       </i>
                     )}
                   </span>
