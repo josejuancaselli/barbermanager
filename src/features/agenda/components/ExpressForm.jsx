@@ -204,9 +204,8 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
                     Cancelar
                 </button>
                 <Button primary type="submit" disabled={saving}>
-                    
-                    {saving ? 'Guardando…' : 'Guardar corte al paso'}
-                </Button>
+    {saving ? 'Guardando…' : 'Guardar corte al paso'}
+</Button>
             </div>
         </form>
     )

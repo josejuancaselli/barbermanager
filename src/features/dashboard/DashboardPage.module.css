@@ -4,6 +4,7 @@
 .header h1 { margin: 0; font-size: 1.65rem; }
 .date { margin: 5px 0 0; color: var(--muted); font-size: .9rem; text-transform: capitalize; }
 .headerActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.expressText { display: inline; }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .metric { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--card-shadow); }
 .metricIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: var(--accent); background: var(--panel); }
@@ -59,5 +60,7 @@
 .quickActions small { overflow: hidden; color: var(--muted); font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
 .error { padding: 12px 14px; border: 1px solid #f1c4c4; border-radius: 9px; background: #fff0f0; color: var(--danger); font-size: .82rem; }
 @media (max-width: 1050px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .columns { grid-template-columns: 1fr; } .sideColumn { order: -1; } }
-@media (max-width: 720px) { .page { gap: 14px; padding-bottom: 24px; } .header { align-items: flex-start; flex-direction: column; } .header h1 { font-size: 1.45rem; } .headerActions { width: 100%; } .headerActions button { flex: 1; justify-content: center; padding-inline: 9px; font-size: .78rem; } .metrics { gap: 9px; } .metric { gap: 9px; padding: 12px; } .metricIcon { width: 36px; height: 36px; } .metricLabel { font-size: .69rem; } .metric strong { font-size: 1.3rem; } .panel { padding: 14px; } .activity { gap: 9px; } .activityAside > strong { font-size: .75rem; } .quickActions { grid-template-columns: 1fr 1fr; gap: 8px; padding: 13px; } .quickActions > button, .quickActions > a { gap: 7px; padding: 10px 8px; } .quickActions > button > svg:last-child, .quickActions > a > svg:last-child { display: none; } }
-@media (max-width: 390px) { .metric { align-items: flex-start; flex-direction: column; } .activityMain strong { max-width: 125px; } }
+@media (max-width: 720px) { .page { gap: 14px; padding-bottom: 24px; } .header { align-items: center; flex-direction: row; } .header h1 { font-size: 1.45rem; } .headerActions { flex: none; width: auto; } .express { flex-direction: column; justify-content: center; gap: 0; width: 64px; height: 64px; padding: 0; border-radius: 14px; font-size: .74rem; line-height: 1.2; } .express svg { display: none; } .expressText { display: flex; flex-direction: column; align-items: center; } .metrics { gap: 9px; } .metric { gap: 9px; padding: 12px; } .metricIcon { width: 36px; height: 36px; } .metricLabel { font-size: .69rem; } .metric strong { font-size: 1.3rem; } .panel { padding: 14px; } .activity { gap: 9px; } .activityAside > strong { font-size: .75rem; } .quickActions { grid-template-columns: 1fr 1fr; gap: 8px; padding: 13px; } .quickActions > button, .quickActions > a { gap: 7px; padding: 10px 8px; } .quickActions > button > svg:last-child, .quickActions > a > svg:last-child { display: none; } }
+/* Celular: KPI con proporción áurea (largo : alto = 1,618 : 1), con el ícono arriba y los datos abajo */
+@media (max-width: 600px) { .metric { aspect-ratio: 1.618 / 1; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 14px; } .metric strong { font-size: 1.45rem; } .metricLabel { font-size: .74rem; } }
+@media (max-width: 390px) { .activityMain strong { max-width: 125px; } }

@@ -206,8 +206,8 @@ export default function QuickMovement({
           Cancelar
         </button>
         <Button primary type="submit" disabled={saving}>
-          {saving ? 'Guardando…' : 'Guardar'}
-        </Button>
+  {saving ? 'Guardando…' : 'Guardar'}
+</Button>
       </div>
     </form>
   )

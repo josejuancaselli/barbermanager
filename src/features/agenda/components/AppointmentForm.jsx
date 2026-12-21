@@ -469,9 +469,8 @@ export default function AppointmentForm({
           Cancelar
         </Button>
         <Button primary type="submit" disabled={saving}>
-          <Icon name="calendar" size={18} />
-          {saving ? 'Guardando…' : a ? 'Guardar cambios' : 'Crear turno'}
-        </Button>
+  {saving ? 'Guardando…' : a ? 'Guardar cambios' : 'Crear turno'}
+</Button>
       </div>
     </form>
   )

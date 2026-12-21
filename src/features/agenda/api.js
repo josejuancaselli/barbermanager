@@ -4,7 +4,9 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   updateDoc,
   where,
@@ -73,12 +75,47 @@ export const updateAppointment = (businessId, id, data) => updateDoc(ref(busines
 
 export const deleteAppointment = (businessId, id) => deleteDoc(ref(businessId, id))
 
-// Inicio: Iniciar y Cancelar (Cobrar vive en features/cash/api.js)
+// Error que se lanza cuando el turno ya cambió de estado (por ejemplo, desde otro dispositivo).
+export const stateChanged = () => Object.assign(new Error('state-changed'), { code: 'state-changed' })
+
+// Inicio: Iniciar y Cancelar (Cobrar vive en features/cash/api.js). Cada cambio lee el turno dentro de
+// una transacción y solo avanza si sigue en el estado esperado: así dos dispositivos no pisan el mismo turno.
 export const startAppointment = (businessId, id) =>
-  updateDoc(ref(businessId, id), { status: 'in_progress', startedAt: serverTimestamp() })
+  runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref(businessId, id))
+    if (!snap.exists() || normalizeStatus(snap.data().status) !== 'scheduled') throw stateChanged()
+    tx.update(ref(businessId, id), { status: 'in_progress', startedAt: serverTimestamp() })
+  })
 
 export const cancelAppointment = (businessId, id) =>
-  updateDoc(ref(businessId, id), { status: 'cancelled', cancelledAt: serverTimestamp() })
+  runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref(businessId, id))
+    const status = snap.exists() ? normalizeStatus(snap.data().status) : null
+    if (status !== 'scheduled' && status !== 'in_progress') throw stateChanged()
+    tx.update(ref(businessId, id), { status: 'cancelled', cancelledAt: serverTimestamp() })
+  })
+
+// Escucha en vivo los turnos de una fecha: llama a `onData(lista)` en cada cambio (propio o de otro
+// dispositivo). Devuelve la función para dejar de escuchar.
+export function watchByDate(businessId, date, onData, onError) {
+  return onSnapshot(
+    query(col(businessId), where('date', '==', date)),
+    (snap) =>
+      onData(
+        snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.startMin - b.startMin)
+      ),
+    onError
+  )
+}
+
+// Escucha en vivo los turnos en curso de cualquier fecha (los de días anteriores quedan sin cobrar).
+export function watchInProgress(businessId, onData, onError) {
+  return onSnapshot(
+    query(col(businessId), where('status', '==', 'in_progress')),
+    (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    onError
+  )
+}
 
 // Turnos en curso de cualquier fecha (normalmente 0 a 3 documentos). Inicio los usa para detectar
 // los que quedaron sin cobrar de días anteriores.

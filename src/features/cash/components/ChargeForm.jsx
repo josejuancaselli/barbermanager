@@ -89,9 +89,8 @@ export default function ChargeForm({ appointment: a, onCharge, onCancel }) {
           Cancelar
         </button>
         <Button primary type="submit" disabled={saving}>
-          <Icon name="check" size={18} />
-          {saving ? 'Cobrando…' : 'Confirmar cobro'}
-        </Button>
+  {saving ? 'Cobrando…' : 'Confirmar cobro'}
+</Button>
       </div>
     </form>
   )

@@ -4,11 +4,14 @@ import {
   getDocs,
   onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   where,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { stateChanged } from '../agenda/api'
+import { normalizeStatus } from '../agenda/status'
 import { toDateStr } from '../agenda/time'
 
 export const METHODS = [
@@ -55,6 +58,16 @@ export async function listMovementsByDate(businessId, date) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
+// Escucha en vivo los movimientos de una fecha (los cobros y movimientos de cualquier dispositivo).
+// Devuelve la función para dejar de escuchar.
+export function watchMovementsByDate(businessId, date, onData, onError) {
+  return onSnapshot(
+    query(movements(businessId), where('date', '==', date)),
+    (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    onError
+  )
+}
+
 // Movimientos entre dos fechas ('YYYY-MM-DD', ambas incluidas). Una lectura por movimiento.
 export async function listMovementsByRange(businessId, from, to) {
   const snap = await getDocs(
@@ -91,8 +104,9 @@ export function freedEnd(appointment, now = new Date()) {
   return Math.min(appointment.endMin, Math.max(appointment.startMin + 15, floor15))
 }
 
-// Cobrar un turno: en un solo lote deja el turno completado y registra el ingreso en la caja.
-// Devuelve { movement, endMin } (endMin = nuevo fin del turno, ver freedEnd).
+// Cobrar un turno: en una sola transacción deja el turno completado y registra el ingreso en la caja.
+// Si el turno ya fue cobrado o cancelado (por ejemplo, desde otro dispositivo), lanza `stateChanged()`
+// y no escribe nada: evita cobrar dos veces. Devuelve { movement, endMin } (ver freedEnd).
 export async function chargeAppointment(businessId, appointment, { amount, method }) {
   const endMin = freedEnd(appointment)
   const movement = {
@@ -109,17 +123,21 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
     date: toDateStr(new Date()),
   }
   const movementRef = doc(movements(businessId))
-  const batch = writeBatch(db)
-  batch.update(doc(db, 'businesses', businessId, 'appointments', appointment.id), {
-    status: 'completed',
-    paymentStatus: 'paid',
-    paidAmount: amount,
-    paymentMethod: method,
-    paidAt: serverTimestamp(),
-    endMin,
+  const appointmentRef = doc(db, 'businesses', businessId, 'appointments', appointment.id)
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(appointmentRef)
+    const status = snap.exists() ? normalizeStatus(snap.data().status) : null
+    if (status !== 'scheduled' && status !== 'in_progress') throw stateChanged()
+    tx.update(appointmentRef, {
+      status: 'completed',
+      paymentStatus: 'paid',
+      paidAmount: amount,
+      paymentMethod: method,
+      paidAt: serverTimestamp(),
+      endMin,
+    })
+    tx.set(movementRef, { ...movement, createdAt: serverTimestamp() })
+    touchCash(tx, businessId)
   })
-  batch.set(movementRef, { ...movement, createdAt: serverTimestamp() })
-  touchCash(batch, businessId)
-  await batch.commit()
   return { movement: { id: movementRef.id, ...movement }, endMin }
 }

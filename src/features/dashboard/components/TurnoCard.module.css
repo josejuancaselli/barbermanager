@@ -3,10 +3,10 @@
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--bc, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--bc, var(--accent)) 35%, var(--line));
+  border-left: 5px solid var(--bc, var(--accent));
   border-radius: 12px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--bc, var(--accent)) 9%, #fff);
 }
 
 .card + .card {
@@ -109,7 +109,9 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 14px;
 }
+
 .confirm p {
   margin: 0 0 10px;
   color: var(--ink);

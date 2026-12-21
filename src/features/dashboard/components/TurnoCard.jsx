@@ -78,12 +78,10 @@ export default function TurnoCard({ mode, appointment: a, color, busy, onStart, 
       ) : (
         <div className={styles.actions}>
           <Button danger onClick={() => setConfirmCancel(true)} disabled={busy}>
-            <Icon name="close" size={16} />
             Cancelar
           </Button>
           {next ? (
             <Button onClick={onEdit} disabled={busy}>
-              <Icon name="pencil" size={16} />
               Editar
             </Button>
           ) : started ? (

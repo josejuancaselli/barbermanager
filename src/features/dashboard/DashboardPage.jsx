@@ -8,15 +8,15 @@ import { listBarbers } from '../barbers/api'
 import {
   cancelAppointment,
   expireScheduled,
-  listByDate,
-  listInProgress,
   startAppointment,
+  watchByDate,
+  watchInProgress,
 } from '../agenda/api'
 import { STATUS_LABEL, normalizeStatus } from '../agenda/status'
 import { addDays, fmtTime, toDateStr } from '../agenda/time'
 import AppointmentForm from '../agenda/components/AppointmentForm'
 import ExpressForm from '../agenda/components/ExpressForm'
-import { chargeAppointment, listMovementsByDate } from '../cash/api'
+import { chargeAppointment, watchMovementsByDate } from '../cash/api'
 import ChargeForm from '../cash/components/ChargeForm'
 import QuickMovement from '../cash/components/QuickMovement'
 import { listExpenseCategories } from '../expenses/api'
@@ -63,7 +63,6 @@ export default function DashboardPage() {
   const [expenseCategories, setExpenseCategories] = useState([]) // conceptos de egreso (Configuración)
   const [loaded, setLoaded] = useState(null)
   const [error, setError] = useState('')
-  const [refreshKey, setRefreshKey] = useState(0)
   const [modal, setModal] = useState(null) // 'express' | 'movement' | null
   const [charging, setCharging] = useState(null) // turno que se está cobrando
   const [editing, setEditing] = useState(null) // turno que se está editando
@@ -80,8 +79,8 @@ export default function DashboardPage() {
     return () => clearInterval(id)
   }, [])
 
-  // Barberos, horario laboral y artículos de "Otros": una sola carga por visita (no se vuelven a leer
-  // al refrescar). Si fallan los artículos, Inicio sigue andando sin ellos.
+  // Barberos, horario laboral, artículos de "Otros" y conceptos de egreso: una sola carga por visita (no se
+  // vuelven a leer al refrescar). Si fallan los artículos o los conceptos, Inicio sigue andando sin ellos.
   useEffect(() => {
     Promise.all([
       listBarbers(business.id),
@@ -123,37 +122,59 @@ export default function DashboardPage() {
       })
   }, [business.id, today])
 
-  // Cargando = todavía no llegó la respuesta de esta carga (mismo patrón que AgendaPage).
-  const key = `${business.id}|${today}|${refreshKey}`
+  // Los turnos de hoy, los turnos en curso y los movimientos de hoy se escuchan en vivo: cualquier cambio
+  // hecho desde otro dispositivo (iniciar, cobrar, cancelar, crear) aparece al instante.
+  // Cargando = todavía no llegó la primera respuesta de los tres.
+  const key = `${business.id}|${today}`
   const loading = loaded !== key
 
   useEffect(() => {
-    let off = false
-    Promise.all([
-      listByDate(business.id, today),
-      listMovementsByDate(business.id, today),
-      listInProgress(business.id),
-    ])
-      .then(([appointments, moves, running]) => {
-        if (off) return
-        setItems(appointments)
-        setMovements(moves)
-        setStale(
-          running
-            .filter((a) => a.date < today)
-            .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin)
-        )
+    const ready = new Set()
+    const mark = (name) => {
+      const first = !ready.has(name)
+      ready.add(name)
+      if (first && ready.size === 3) {
         setError('')
         setLoaded(key)
-      })
-      .catch(() => {
-        if (off) return
-        setError('No se pudo cargar la actividad de hoy. Actualizá la página para intentar nuevamente.')
-        setLoaded(key)
-      })
-    return () => {
-      off = true
+      }
     }
+    const fail = () => {
+      setError('No se pudo cargar la actividad de hoy. Actualizá la página para intentar nuevamente.')
+      setLoaded(key)
+    }
+    const stops = [
+      watchByDate(
+        business.id,
+        today,
+        (list) => {
+          setItems(list)
+          mark('items')
+        },
+        fail
+      ),
+      watchMovementsByDate(
+        business.id,
+        today,
+        (list) => {
+          setMovements(list)
+          mark('movements')
+        },
+        fail
+      ),
+      watchInProgress(
+        business.id,
+        (running) => {
+          setStale(
+            running
+              .filter((a) => a.date < today)
+              .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin)
+          )
+          mark('running')
+        },
+        fail
+      ),
+    ]
+    return () => stops.forEach((stop) => stop())
   }, [business.id, today, key])
 
   const stats = useMemo(() => {
@@ -170,7 +191,8 @@ export default function DashboardPage() {
   }, [items, movements])
 
   // Ahora: turnos en curso o cuya hora es esta, mientras no hayan terminado (puede haber uno por barbero).
-  // Próximo: el único turno pendiente más cercano, que todavía no es su hora.
+  // Próximo: los turnos pendientes más cercanos (todos los que empiezan a esa misma hora, de distintos
+  // barberos), que todavía no es su hora.
   // Vencidos: turnos abiertos (agendados o en curso) cuya hora de fin ya pasó; hay que cobrarlos o cancelarlos.
   // Con logins por barbero, el filtro por barbero se agrega acá.
   const { current, next, expired } = useMemo(() => {
@@ -179,9 +201,10 @@ export default function DashboardPage() {
     const isCurrent = (i) =>
       !isExpired(i) && (normalizeStatus(i.status) === 'in_progress' || i.startMin <= nowMin)
     const byStart = (a, b) => a.startMin - b.startMin
+    const upcoming = open.filter((i) => !isExpired(i) && !isCurrent(i) && i.startMin > nowMin).sort(byStart)
     return {
       current: open.filter(isCurrent).sort(byStart),
-      next: open.filter((i) => !isExpired(i) && !isCurrent(i) && i.startMin > nowMin).sort(byStart)[0] ?? null,
+      next: upcoming.filter((i) => i.startMin === upcoming[0].startMin),
       expired: open.filter(isExpired).sort(byStart),
     }
   }, [items, nowMin])
@@ -190,52 +213,38 @@ export default function DashboardPage() {
   const unclosed = useMemo(() => [...stale, ...expired], [stale, expired])
   const expiredIds = useMemo(() => new Set(expired.map((i) => i.id)), [expired])
 
-  const patchItem = (id, data) =>
-    setItems((list) => list.map((i) => (i.id === id ? { ...i, ...data } : i)))
-
   const run = async (id, fn) => {
     setBusyId(id)
     setError('')
     try {
       await fn()
-    } catch {
-      setError('No se pudo completar la acción. Probá de nuevo.')
+    } catch (err) {
+      setError(
+        err?.code === 'state-changed'
+          ? 'Ese turno ya cambió desde otro dispositivo. La pantalla ya muestra su estado actual.'
+          : 'No se pudo completar la acción. Probá de nuevo.'
+      )
     } finally {
       setBusyId(null)
     }
   }
 
-  const start = (a) =>
-    run(a.id, async () => {
-      await startAppointment(business.id, a.id)
-      patchItem(a.id, { status: 'in_progress' })
-    })
+  // Las pantallas se actualizan solas con lo que llega de la escucha en vivo (también lo que se hace acá).
+  const start = (a) => run(a.id, () => startAppointment(business.id, a.id))
 
-  const cancel = (a) =>
-    run(a.id, async () => {
-      await cancelAppointment(business.id, a.id)
-      patchItem(a.id, { status: 'cancelled' })
-      setStale((list) => list.filter((i) => i.id !== a.id))
-    })
+  const cancel = (a) => run(a.id, () => cancelAppointment(business.id, a.id))
 
-  // Si falla, ChargeForm muestra el error y el modal sigue abierto.
+  // Si falla, ChargeForm muestra el error y el modal sigue abierto. Si el turno ya fue cobrado o cancelado
+  // desde otro dispositivo, se cierra el modal y se avisa (no se registra un segundo cobro).
   const charge = async ({ amount, method }) => {
-    const { movement, endMin } = await chargeAppointment(business.id, charging, { amount, method })
-    patchItem(charging.id, {
-      status: 'completed',
-      paymentStatus: 'paid',
-      paidAmount: amount,
-      paymentMethod: method,
-      endMin,
-    })
-    setStale((list) => list.filter((i) => i.id !== charging.id))
-    setMovements((list) => [...list, movement])
-    setCharging(null)
-  }
-
-  const refresh = () => {
-    setModal(null)
-    setRefreshKey((value) => value + 1)
+    try {
+      await chargeAppointment(business.id, charging, { amount, method })
+      setCharging(null)
+    } catch (err) {
+      if (err?.code !== 'state-changed') throw err
+      setCharging(null)
+      setError('Ese turno ya fue cobrado o cancelado desde otro dispositivo. No se registró un segundo cobro.')
+    }
   }
 
   const openExpress = () => setModal('express')
@@ -250,9 +259,11 @@ export default function DashboardPage() {
           <p className={styles.date}>{dateLabel(new Date())}</p>
         </div>
         <div className={styles.headerActions}>
-          <Button primary onClick={openExpress}>
+          <Button primary className={styles.express} onClick={openExpress}>
             <Icon name="bolt" size={17} />
-            Turno express
+            <span className={styles.expressText}>
+              <span>Turno</span> <span>express</span>
+            </span>
           </Button>
         </div>
       </header>
@@ -382,17 +393,19 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <div className={styles.slot}>
-                  <h3 className={styles.slotTitle}>Próximo turno</h3>
-                  {next ? (
-                    <TurnoCard
-                      key={next.id}
-                      mode="next"
-                      appointment={next}
-                      color={colorOf(next.barberId)}
-                      busy={busyId === next.id}
-                      onCancel={() => cancel(next)}
-                      onEdit={() => setEditing(next)}
-                    />
+                  <h3 className={styles.slotTitle}>{next.length > 1 ? 'Próximos turnos' : 'Próximo turno'}</h3>
+                  {next.length > 0 ? (
+                    next.map((item) => (
+                      <TurnoCard
+                        key={item.id}
+                        mode="next"
+                        appointment={item}
+                        color={colorOf(item.barberId)}
+                        busy={busyId === item.id}
+                        onCancel={() => cancel(item)}
+                        onEdit={() => setEditing(item)}
+                      />
+                    ))
                   ) : (
                     <p className={styles.noTurn}>No hay más turnos para hoy</p>
                   )}
@@ -416,7 +429,7 @@ export default function DashboardPage() {
           <ExpressForm
             barbers={activeBarbers}
             barberId={activeBarbers[0]?.id ?? null}
-            onSaved={refresh}
+            onSaved={() => setModal(null)}
             onCancel={() => setModal(null)}
           />
         </Modal>
@@ -427,10 +440,7 @@ export default function DashboardPage() {
           <QuickMovement
             products={products}
             expenseCategories={expenseCategories}
-            onSaved={(movement) => {
-              setMovements((list) => [...list, movement])
-              setModal(null)
-            }}
+            onSaved={() => setModal(null)}
             onCancel={() => setModal(null)}
           />
         </Modal>
@@ -442,10 +452,7 @@ export default function DashboardPage() {
             appointment={editing}
             barbers={barbers.filter((b) => b.active || b.id === editing.barberId)}
             hours={hours}
-            onSaved={() => {
-              setEditing(null)
-              refresh()
-            }}
+            onSaved={() => setEditing(null)}
             onCancel={() => setEditing(null)}
           />
         </Modal>
