@@ -5,7 +5,7 @@ import Select from '../../components/ui/Select'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
-import { deleteAppointment, listByRange } from './api'
+import { deleteAppointment, watchByRange } from './api'
 import { addDays, dayLabel, rangeLabel, toDateStr, weekStart } from './time'
 import AppointmentDetail from './components/AppointmentDetail'
 import AppointmentForm from './components/AppointmentForm'
@@ -39,7 +39,6 @@ export default function AgendaPage() {
   const [chooser, setChooser] = useState(false)
   const [selected, setSelected] = useState(null)
   const [editing, setEditing] = useState(false)
-  const [tick, setTick] = useState(0)
   const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE).matches)
 
   const week = view === 'week'
@@ -60,21 +59,22 @@ export default function AgendaPage() {
     getHours(business.id).then(setHours)
   }, [business.id])
 
-  // Cargando = todavía no llegó la respuesta del rango actual
-  const key = `${business.id}|${from}|${to}|${tick}`
+  // Cargando = todavía no llegó la primera respuesta del rango actual. Los turnos se escuchan en vivo:
+  // lo que se crea, edita, cobra o cancela en cualquier dispositivo aparece al instante.
+  const key = `${business.id}|${from}|${to}`
   const loading = loaded !== key
 
   useEffect(() => {
-    let off = false
-    listByRange(business.id, from, to).then((r) => {
-      if (!off) {
-        setItems(r.filter((i) => i.status !== 'cancelled'))
+    return watchByRange(
+      business.id,
+      from,
+      to,
+      (list) => {
+        setItems(list.filter((i) => i.status !== 'cancelled'))
         setLoaded(key)
-      }
-    })
-    return () => {
-      off = true
-    }
+      },
+      () => setLoaded(key)
+    )
   }, [business.id, from, to, key])
 
   const activeBarbers = barbers.filter((b) => b.active)
@@ -108,8 +108,6 @@ export default function AgendaPage() {
     }
   }
 
-  const refresh = () => setTick((t) => t + 1)
-
   const closeSelected = () => {
     setSelected(null)
     setEditing(false)
@@ -122,13 +120,11 @@ export default function AgendaPage() {
     setChooser(false)
     closeSelected()
     setDate(savedDate)
-    refresh()
   }
 
   const remove = async (a) => {
     await deleteAppointment(business.id, a.id)
     setSelected(null)
-    refresh()
   }
 
   const step = week ? 7 : 1

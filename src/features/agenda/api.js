@@ -95,8 +95,21 @@ export const cancelAppointment = (businessId, id) =>
     tx.update(ref(businessId, id), { status: 'cancelled', cancelledAt: serverTimestamp() })
   })
 
-// Escucha en vivo los turnos de una fecha: llama a `onData(lista)` en cada cambio (propio o de otro
-// dispositivo). Devuelve la función para dejar de escuchar.
+// Escucha en vivo los turnos entre dos fechas (ambas incluidas), ordenados por fecha y hora. Lo usa la Agenda.
+export function watchByRange(businessId, from, to, onData, onError) {
+  return onSnapshot(
+    query(col(businessId), where('date', '>=', from), where('date', '<=', to)),
+    (snap) =>
+      onData(
+        snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin)
+      ),
+    onError
+  )
+}
+
+// Escucha en vivo los turnos de una fecha: llama a `onData(lista)` en cada cambio (propio o de otro dispositivo). Devuelve la función para dejar de escuchar.
 export function watchByDate(businessId, date, onData, onError) {
   return onSnapshot(
     query(col(businessId), where('date', '==', date)),
