@@ -5,9 +5,9 @@ import Select from '../../components/ui/Select'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
-import { chargeAppointment } from '../cash/api'
+import { chargeAppointment, deleteAppointmentWithCharge } from '../cash/api'
 import ChargeForm from '../cash/components/ChargeForm'
-import { deleteAppointment, startAppointment, watchByRange } from './api'
+import { startAppointment, watchByRange } from './api'
 import { addDays, dayLabel, rangeLabel, toDateStr, weekStart } from './time'
 import AppointmentDetail from './components/AppointmentDetail'
 import AppointmentForm from './components/AppointmentForm'
@@ -126,7 +126,7 @@ export default function AgendaPage() {
   }
 
   const remove = async (a) => {
-    await deleteAppointment(business.id, a.id)
+    await deleteAppointmentWithCharge(business.id, a.id)
     setSelected(null)
   }
 

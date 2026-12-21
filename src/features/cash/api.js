@@ -95,6 +95,18 @@ export async function addMovement(businessId, data) {
   return { id: ref.id, ...movement }
 }
 
+// Elimina un turno y, si estaba cobrado, también su ingreso en la caja (los movimientos con ese
+// `appointmentId`), todo en un solo lote. Un movimiento manual de Caja no se toca. Una lectura por
+// movimiento encontrado (normalmente 1) más la consulta.
+export async function deleteAppointmentWithCharge(businessId, appointmentId) {
+  const found = await getDocs(query(movements(businessId), where('appointmentId', '==', appointmentId)))
+  const batch = writeBatch(db)
+  batch.delete(doc(db, 'businesses', businessId, 'appointments', appointmentId))
+  found.docs.forEach((d) => batch.delete(d.ref))
+  if (!found.empty) touchCash(batch, businessId)
+  await batch.commit()
+}
+
 // Al cobrar un turno de hoy antes de que termine su horario, el horario se libera desde el cuarto de
 // hora anterior a este momento (redondeado hacia abajo), con un mínimo de 15 minutos de turno.
 // Si se cobra después del fin previsto, o es un turno de otro día, el fin no cambia.

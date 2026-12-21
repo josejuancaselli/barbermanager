@@ -91,7 +91,11 @@ export default function AppointmentDetail({ appointment: a, color, onEdit, onDel
 
       {confirmDelete ? (
         <div className={styles.confirm}>
-          <p>¿Eliminar este turno? No se puede deshacer.</p>
+          <p>
+            ¿Eliminar este turno? No se puede deshacer.
+            {status === 'completed' &&
+              ` También se elimina su cobro de ${formatMoney(a.paidAmount || 0)} de la caja.`}
+          </p>
           <div className={styles.confirmActions}>
             <Button onClick={() => setConfirmDelete(false)} disabled={busy}>
               Volver
