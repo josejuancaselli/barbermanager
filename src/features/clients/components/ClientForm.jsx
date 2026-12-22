@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Button from '../../../components/ui/Button'
 import styles from './ClientForm.module.css'
 
-export default function ClientForm({ client = {}, onSave, onArchive, onCancel }) {
+export default function ClientForm({ client = {}, onSave, onCancel }) {
   const [form, setForm] = useState({
     name: client.name ?? '',
     phone: client.phone ?? '',
@@ -14,26 +14,22 @@ export default function ClientForm({ client = {}, onSave, onArchive, onCancel })
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  const run = (fn) => async (e) => {
-    e?.preventDefault()
+  const submit = async (e) => {
+    e.preventDefault()
     setSaving(true)
     setError('')
     try {
-      await fn()
+      await onSave({
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        birthDate: form.birthDate,
+        notes: form.notes.trim(),
+      })
     } catch {
       setError('No se pudo guardar. Intentá de nuevo.')
       setSaving(false)
     }
   }
-
-  const submit = run(() =>
-    onSave({
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      birthDate: form.birthDate,
-      notes: form.notes.trim(),
-    })
-  )
 
   return (
     <form className={styles.form} onSubmit={submit}>
@@ -55,11 +51,6 @@ export default function ClientForm({ client = {}, onSave, onArchive, onCancel })
       </label>
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.actions}>
-        {onArchive && (
-          <Button type="button" className={styles.left} disabled={saving} onClick={run(onArchive)}>
-            {client.active === false ? 'Restaurar' : 'Archivar'}
-          </Button>
-        )}
         <Button type="button" onClick={onCancel}>
           Cancelar
         </Button>

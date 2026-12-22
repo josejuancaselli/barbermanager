@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { collection, getDocs, onSnapshot, query, Timestamp, where } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { useBusiness } from '../../context/BusinessContext'
-import { createClient, updateClient } from './api'
+import { createClient, deleteClient, updateClient } from './api'
 
 // Clientes del negocio, compartidos por Clientes y la agenda.
 // - Primera carga completa (1 lectura por cliente), guardada en el navegador.
@@ -45,7 +45,8 @@ const clean = (d) => {
     phone: x.phone ?? '',
     birthDate: x.birthDate ?? '',
     notes: x.notes ?? '',
-    active: x.active !== false,
+    deleted: x.deleted === true,
+
     createdAt: x.createdAt?.toMillis() ?? 0,
     updatedAt: x.updatedAt?.toMillis() ?? 0,
   }
@@ -62,14 +63,15 @@ export function ClientsProvider({ children }) {
     setItems((prev) => {
       const next = { ...prev }
       list.forEach((c) => {
-        next[c.id] = { ...next[c.id], ...c }
+        if (c.deleted) delete next[c.id]
+        else next[c.id] = { ...next[c.id], ...c }
       })
       return next
     })
 
   useEffect(() => {
     let off = false
-    let unsub = () => {}
+    let unsub = () => { }
     const col = collection(db, 'businesses', bid, 'clients')
 
     const start = async () => {
@@ -81,7 +83,7 @@ export function ClientsProvider({ children }) {
         cache = {
           full: Date.now(),
           sync: last || Date.now() - 10 * MARGIN, // clientes viejos sin updatedAt: se parte de hace 10 min
-          items: Object.fromEntries(list.map((c) => [c.id, c])),
+          items: Object.fromEntries(list.filter((c) => !c.deleted).map((c) => [c.id, c])),
         }
       }
       if (off) return
@@ -114,7 +116,7 @@ export function ClientsProvider({ children }) {
   const add = async (data) => {
     const ref = await createClient(bid, data)
     const now = Date.now()
-    const c = { id: ref.id, ...data, active: true, createdAt: now, updatedAt: now }
+    const c = { id: ref.id, ...data, createdAt: now, updatedAt: now }
     merge([c])
     return c
   }
@@ -124,10 +126,15 @@ export function ClientsProvider({ children }) {
     merge([{ id, ...data }])
   }
 
+  const remove = async (id) => {
+    await deleteClient(bid, id)
+    merge([{ id, deleted: true }])
+  }
+
   const clients = useMemo(() => Object.values(items), [items])
 
   return (
-    <ClientsContext.Provider value={{ clients, loading, add, patch }}>
+    <ClientsContext.Provider value={{ clients, loading, add, patch, remove }}>
       {children}
     </ClientsContext.Provider>
   )

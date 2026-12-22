@@ -87,7 +87,7 @@ export default function AppointmentForm({
   [a]
 )
     const { clients: allClients, add: addClient } = useClients()
-  const clients = useMemo(() => allClients.filter((x) => x.active), [allClients])
+  const clients = allClients
   const [services, setServices] = useState(own ? [own] : [])
   const [f, setF] = useState({
     date: a?.date ?? date,

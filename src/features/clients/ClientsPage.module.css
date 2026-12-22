@@ -222,6 +222,21 @@
   color: var(--muted);
 }
 
+.confirmText {
+  margin: 0 0 16px;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--danger);
+}
+
 @media (max-width: 899px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

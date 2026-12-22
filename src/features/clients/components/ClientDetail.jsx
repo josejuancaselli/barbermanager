@@ -11,7 +11,8 @@ import styles from './ClientDetail.module.css'
 
 const formatDate = (d) => d.split('-').reverse().join('/')
 
-const HISTORY_LIMIT = 10
+const FIRST = 3 // atenciones visibles al abrir la ficha
+const STEP = 5 // atenciones que suma cada "Ver más"
 
 // Estadísticas de la ficha: solo cuentan los turnos completados (cobrados).
 // `items` viene ordenado del más reciente al más antiguo.
@@ -34,11 +35,10 @@ function summarize(items) {
     }
 }
 
-export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
+export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
     const { business } = useBusiness()
-    const archiveLabel = client.active ? 'Archivar' : 'Restaurar'
     const [data, setData] = useState({ id: null, items: [], failed: false })
-    const [showAll, setShowAll] = useState(false)
+    const [count, setCount] = useState(FIRST)
 
     // Una lectura por ficha abierta (al cambiar de cliente). Editar el cliente no vuelve a leer.
     useEffect(() => {
@@ -54,7 +54,7 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
     const loading = data.id !== client.id
     const items = useMemo(() => (loading ? [] : data.items), [loading, data.items])
     const sum = useMemo(() => summarize(items), [items])
-    const shown = showAll ? items : items.slice(0, HISTORY_LIMIT)
+    const shown = items.slice(0, count)
 
     const dash = (value) => (loading || data.failed ? '—' : value)
     const STATS = [
@@ -79,9 +79,6 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                     <div className={styles.info}>
                         <div className={styles.nameRow}>
                             <h2 className={styles.name}>{client.name}</h2>
-                            <span className={`${styles.tag} ${client.active ? '' : styles.off}`}>
-                                {client.active ? 'Activo' : 'Archivado'}
-                            </span>
                         </div>
                         <div className={styles.meta}>
                             {client.phone && (
@@ -91,7 +88,7 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                             )}
                             {client.birthDate && (
                                 <span className={styles.birth}>
-                                    <Icon name="calendar" size={16} /> Nac. {formatDate(client.birthDate)}
+                                    <Icon name="calendar" size={16} /> {formatDate(client.birthDate)}
                                 </span>
                             )}
                         </div>
@@ -100,7 +97,9 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                         <Button onClick={onEdit}>
                             <Icon name="pencil" size={16} /> Editar
                         </Button>
-                        <Button onClick={onArchive}>{archiveLabel}</Button>
+                        <Button danger onClick={onDelete}>
+                            <Icon name="trash" size={16} /> Eliminar
+                        </Button>
                     </div>
                 </div>
 
@@ -129,7 +128,9 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                     <Button onClick={onEdit}>
                         <Icon name="pencil" size={16} /> Editar datos
                     </Button>
-                    <Button onClick={onArchive}>{archiveLabel}</Button>
+                    <Button danger onClick={onDelete}>
+                        <Icon name="trash" size={16} /> Eliminar
+                    </Button>
                 </section>
 
                 <section className={styles.history}>
@@ -172,10 +173,8 @@ export default function ClientDetail({ client, onEdit, onArchive, onBack }) {
                                     )
                                 })}
                             </ul>
-                            {items.length > HISTORY_LIMIT && (
-                                <Button onClick={() => setShowAll((v) => !v)}>
-                                    {showAll ? 'Ver menos' : `Ver todas (${items.length})`}
-                                </Button>
+                            {items.length > count && (
+                                <Button onClick={() => setCount((n) => n + STEP)}>Ver más</Button>
                             )}
                         </>
                     )}

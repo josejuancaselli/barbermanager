@@ -3,7 +3,6 @@ import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
-import Select from '../../components/ui/Select'
 import ClientDetail from './components/ClientDetail'
 import ClientForm from './components/ClientForm'
 import { useClients } from './ClientsContext'
@@ -14,18 +13,14 @@ const MAX_RESULTS = 30
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-const FILTERS = [
-  { value: 'active', label: 'Activos' },
-  { value: 'archived', label: 'Archivados' },
-  { value: 'all', label: 'Todos' },
-]
-
 export default function ClientsPage() {
-  const { clients, loading, add, patch } = useClients()
+  const { clients, loading, add, patch, remove } = useClients()
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('active')
   const [selectedId, setSelectedId] = useState(null)
   const [editing, setEditing] = useState(null) // null: cerrado, {}: nuevo, {id, ...}: existente
+  const [confirming, setConfirming] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   const save = async (data) => {
     if (editing.id) {
@@ -37,9 +32,27 @@ export default function ClientsPage() {
     setEditing(null)
   }
 
+  const askDelete = (client) => {
+    setDeleteError('')
+    setConfirming(client)
+  }
+
+  const doDelete = async () => {
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await remove(confirming.id)
+      setSelectedId(null)
+      setConfirming(null)
+    } catch {
+      setDeleteError('No se pudo eliminar. Intentá de nuevo.')
+    }
+    setDeleting(false)
+  }
+
   const q = norm(search.trim())
   const digits = search.replace(/\D/g, '')
-  const base = clients.filter((c) => filter === 'all' || (filter === 'active') === c.active)
+  const base = clients
   const searching = q !== ''
   const found = searching
     ? base
@@ -55,7 +68,7 @@ export default function ClientsPage() {
   const selected = clients.find((c) => c.id === selectedId)
 
   const kpis = [
-    { key: 'count', icon: 'users', value: clients.filter((c) => c.active).length, label: 'Clientes registrados' },
+    { key: 'count', icon: 'users', value: clients.length, label: 'Clientes registrados' },
     { key: 'week', icon: 'calendar', value: '—', label: 'Última semana' },
     { key: 'avg', icon: 'star', value: '—', label: 'Visitas promedio' },
     { key: 'spent', icon: 'dollar', value: '—', label: 'Total gastado' },
@@ -85,33 +98,6 @@ export default function ClientsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-
-        <div className={styles.desktopSelect}>
-          <Select
-            variant="toolbar"
-            label="Filtrar clientes"
-            value={filter}
-            onChange={setFilter}
-            options={FILTERS}
-          />
-        </div>
-
-        <div className={styles.mobilePills} role="group" aria-label="Filtrar clientes">
-          {FILTERS.map((item) => {
-            const active = filter === item.value
-            return (
-              <button
-                key={item.value}
-                type="button"
-                className={`${styles.pill} ${active ? styles.pillActive : ''}`}
-                aria-pressed={active}
-                onClick={() => setFilter(item.value)}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
       </div>
 
       <div className={styles.kpis}>
@@ -153,10 +139,7 @@ export default function ClientsPage() {
             >
               <Avatar name={c.name} />
               <span className={styles.main}>
-                <span className={styles.name}>
-                  {c.name}
-                  {!c.active && <span className={styles.tag}>Archivado</span>}
-                </span>
+                <span className={styles.name}>{c.name}</span>
                 {c.phone && (
                   <span className={styles.phone}>
                     <Icon name="phone" size={14} /> {c.phone}
@@ -171,12 +154,10 @@ export default function ClientsPage() {
         <div className={styles.detail}>
           {selected ? (
             <ClientDetail
+              key={selected.id}
               client={selected}
               onEdit={() => setEditing(selected)}
-              onArchive={async () => {
-                await patch(selected.id, { active: !selected.active })
-                setSelectedId(null)
-              }}
+              onDelete={() => askDelete(selected)}
               onBack={() => setSelectedId(null)}
             />
           ) : (
@@ -188,6 +169,22 @@ export default function ClientsPage() {
       {editing && (
         <Modal title={editing.id ? 'Editar cliente' : 'Nuevo cliente'} onClose={() => setEditing(null)}>
           <ClientForm client={editing} onSave={save} onCancel={() => setEditing(null)} />
+        </Modal>
+      )}
+
+      {confirming && (
+        <Modal title="Eliminar cliente" onClose={() => setConfirming(null)}>
+          <p className={styles.confirmText}>
+            ¿Eliminar a <b>{confirming.name}</b>? Se borra su ficha. Los turnos y cobros ya registrados no se modifican.
+            Esta acción no se puede deshacer.
+          </p>
+          {deleteError && <p className={styles.error}>{deleteError}</p>}
+          <div className={styles.confirmActions}>
+            <Button onClick={() => setConfirming(null)}>Cancelar</Button>
+            <Button danger disabled={deleting} onClick={doDelete}>
+              Eliminar
+            </Button>
+          </div>
         </Modal>
       )}
     </>
