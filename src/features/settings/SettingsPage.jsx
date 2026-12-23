@@ -4,6 +4,7 @@ import { useBusiness } from '../../context/BusinessContext'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import BarbersCard from '../barbers/components/BarbersCard'
+
 import ExpenseCategoriesCard from '../expenses/components/ExpenseCategoriesCard'
 import HoursCard from './components/HoursCard'
 import styles from './SettingsPage.module.css'
@@ -85,6 +86,8 @@ export default function SettingsPage() {
         <BarbersCard />
 
         <ExpenseCategoriesCard />
+
+        
       </div>
     </div>
   )

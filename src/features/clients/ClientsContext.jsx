@@ -46,7 +46,9 @@ const clean = (d) => {
     birthDate: x.birthDate ?? '',
     notes: x.notes ?? '',
     deleted: x.deleted === true,
+    visits: x.visits ?? 0,
 
+    lastVisit: x.lastVisit ?? '',
     createdAt: x.createdAt?.toMillis() ?? 0,
     updatedAt: x.updatedAt?.toMillis() ?? 0,
   }
@@ -116,7 +118,7 @@ export function ClientsProvider({ children }) {
   const add = async (data) => {
     const ref = await createClient(bid, data)
     const now = Date.now()
-    const c = { id: ref.id, ...data, createdAt: now, updatedAt: now }
+    const c = { id: ref.id, ...data, visits: 0, lastVisit: '', createdAt: now, updatedAt: now }
     merge([c])
     return c
   }

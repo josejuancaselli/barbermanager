@@ -12,6 +12,7 @@ import {
 import { db } from '../../lib/firebase'
 import { stateChanged } from '../agenda/api'
 import { normalizeStatus } from '../agenda/status'
+import { applyClientStats, readClientStats } from '../clients/stats'
 import { toDateStr } from '../agenda/time'
 
 export const METHODS = [
@@ -76,12 +77,25 @@ export async function listMovementsByRange(businessId, from, to) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
-// Elimina un movimiento. Si era el cobro de un turno, el turno no se modifica (queda completado).
-export async function deleteMovement(businessId, id) {
-  const batch = writeBatch(db)
-  batch.delete(doc(db, 'businesses', businessId, 'cash_movements', id))
-  touchCash(batch, businessId)
-  await batch.commit()
+// Elimina un movimiento. Si era el cobro de un turno, el turno sigue en la agenda (Completado) pero con
+// paidAmount en 0 (la visita del cliente se mantiene). Si el turno ya no existe, se borra solo el movimiento.
+export async function deleteMovement(businessId, id, appointmentId = null) {
+  const run = (withAppointment) => {
+    const batch = writeBatch(db)
+    batch.delete(doc(db, 'businesses', businessId, 'cash_movements', id))
+    if (withAppointment) {
+      batch.update(doc(db, 'businesses', businessId, 'appointments', appointmentId), { paidAmount: 0 })
+    }
+    touchCash(batch, businessId)
+    return batch.commit()
+  }
+  if (!appointmentId) return run(false)
+  try {
+    await run(true)
+  } catch (e) {
+    if (e?.code !== 'not-found') throw e
+    await run(false)
+  }
 }
 
 // Movimiento manual (venta de gaseosa, pago a proveedor, etc.). Devuelve el movimiento guardado.
@@ -96,15 +110,22 @@ export async function addMovement(businessId, data) {
 }
 
 // Elimina un turno y, si estaba cobrado, también su ingreso en la caja (los movimientos con ese
-// `appointmentId`), todo en un solo lote. Un movimiento manual de Caja no se toca. Una lectura por
-// movimiento encontrado (normalmente 1) más la consulta.
+// `appointmentId`), todo en una transacción. Un movimiento manual de Caja no se toca. Si el turno estaba
+// completado y tenía cliente, se resta una visita y lo cobrado del total del cliente. Lecturas: la consulta
+// (una por movimiento, normalmente 1) más el turno y el cliente.
 export async function deleteAppointmentWithCharge(businessId, appointmentId) {
   const found = await getDocs(query(movements(businessId), where('appointmentId', '==', appointmentId)))
-  const batch = writeBatch(db)
-  batch.delete(doc(db, 'businesses', businessId, 'appointments', appointmentId))
-  found.docs.forEach((d) => batch.delete(d.ref))
-  if (!found.empty) touchCash(batch, businessId)
-  await batch.commit()
+  const appointmentRef = doc(db, 'businesses', businessId, 'appointments', appointmentId)
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(appointmentRef)
+    const turno = snap.exists() ? snap.data() : null
+    const done = turno && normalizeStatus(turno.status) === 'completed'
+    const stats = done ? await readClientStats(tx, businessId, turno.clientId) : null
+    tx.delete(appointmentRef)
+    found.docs.forEach((d) => tx.delete(d.ref))
+    if (done) applyClientStats(tx, stats, { visits: -1 })
+    if (!found.empty) touchCash(tx, businessId)
+  })
 }
 
 // Al cobrar un turno de hoy antes de que termine su horario, el horario se libera desde el cuarto de
@@ -116,9 +137,6 @@ export function freedEnd(appointment, now = new Date()) {
   return Math.min(appointment.endMin, Math.max(appointment.startMin + 15, floor15))
 }
 
-// Cobrar un turno: en una sola transacción deja el turno completado y registra el ingreso en la caja.
-// Si el turno ya fue cobrado o cancelado (por ejemplo, desde otro dispositivo), lanza `stateChanged()`
-// y no escribe nada: evita cobrar dos veces. Devuelve { movement, endMin } (ver freedEnd).
 export async function chargeAppointment(businessId, appointment, { amount, method }) {
   const endMin = freedEnd(appointment)
   const movement = {
@@ -137,9 +155,12 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
   const movementRef = doc(movements(businessId))
   const appointmentRef = doc(db, 'businesses', businessId, 'appointments', appointment.id)
   await runTransaction(db, async (tx) => {
+    // Primero todas las lecturas (turno y cliente), después las escrituras.
     const snap = await tx.get(appointmentRef)
     const status = snap.exists() ? normalizeStatus(snap.data().status) : null
     if (status !== 'scheduled' && status !== 'in_progress') throw stateChanged()
+    const stats = await readClientStats(tx, businessId, snap.data().clientId)
+
     tx.update(appointmentRef, {
       status: 'completed',
       paymentStatus: 'paid',
@@ -149,6 +170,7 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
       endMin,
     })
     tx.set(movementRef, { ...movement, createdAt: serverTimestamp() })
+    applyClientStats(tx, stats, { visits: 1, date: snap.data().date })
     touchCash(tx, businessId)
   })
   return { movement: { id: movementRef.id, ...movement }, endMin }

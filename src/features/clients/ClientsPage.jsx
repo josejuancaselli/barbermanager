@@ -3,6 +3,8 @@ import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
+import { addDays, toDateStr } from '../agenda/time'
+
 import ClientDetail from './components/ClientDetail'
 import ClientForm from './components/ClientForm'
 import { useClients } from './ClientsContext'
@@ -67,11 +69,24 @@ export default function ClientsPage() {
 
   const selected = clients.find((c) => c.id === selectedId)
 
+  // KPI: salen de los datos guardados en cada cliente (sin lecturas extra).
+  const weekFrom = addDays(toDateStr(new Date()), -6)
+  const seenWeek = clients.filter((c) => c.lastVisit && c.lastVisit >= weekFrom).length
+  const withVisits = clients.filter((c) => c.visits > 0)
+  const visitsSum = withVisits.reduce((sum, c) => sum + c.visits, 0)
+  
+  const dash = (value) => (loading ? '—' : value)
+
   const kpis = [
-    { key: 'count', icon: 'users', value: clients.length, label: 'Clientes registrados' },
-    { key: 'week', icon: 'calendar', value: '—', label: 'Última semana' },
-    { key: 'avg', icon: 'star', value: '—', label: 'Visitas promedio' },
-    { key: 'spent', icon: 'dollar', value: '—', label: 'Total gastado' },
+    { key: 'count', icon: 'users', value: dash(clients.length), label: 'Clientes registrados' },
+    { key: 'week', icon: 'calendar', value: dash(seenWeek), label: 'Atendidos en la semana' },
+    {
+      key: 'avg',
+      icon: 'star',
+      value: dash(withVisits.length ? (visitsSum / withVisits.length).toFixed(1).replace('.', ',') : '—'),
+      label: 'Visitas promedio',
+    },
+    
   ]
 
   return (

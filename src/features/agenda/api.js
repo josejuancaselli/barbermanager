@@ -8,11 +8,12 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  updateDoc,
+
   where,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { applyClientStats, readClientStats } from '../clients/stats'
 import { normalizeStatus } from './status'
 
 const col = (businessId) => collection(db, 'businesses', businessId, 'appointments')
@@ -71,7 +72,24 @@ export const createAppointment = (businessId, data) =>
     createdAt: serverTimestamp(),
   })
 
-export const updateAppointment = (businessId, id, data) => updateDoc(ref(businessId, id), data)
+// Si se cambia el cliente de un turno ya completado, los datos de cobro pasan del cliente anterior al nuevo.
+export const updateAppointment = (businessId, id, data) =>
+  runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref(businessId, id))
+    const old = snap.exists() ? snap.data() : null
+    const moved =
+      old &&
+      normalizeStatus(old.status) === 'completed' &&
+      'clientId' in data &&
+      (data.clientId ?? null) !== (old.clientId ?? null)
+    const from = moved ? await readClientStats(tx, businessId, old.clientId) : null
+    const to = moved ? await readClientStats(tx, businessId, data.clientId) : null
+    tx.update(ref(businessId, id), data)
+    if (moved) {
+      applyClientStats(tx, from, { visits: -1 })
+      applyClientStats(tx, to, { visits: 1, date: data.date ?? old.date })
+    }
+  })
 
 export const deleteAppointment = (businessId, id) => deleteDoc(ref(businessId, id))
 

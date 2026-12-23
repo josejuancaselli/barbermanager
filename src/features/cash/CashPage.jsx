@@ -215,7 +215,7 @@ export default function CashPage() {
     setDeleting(true)
     setDeleteError('')
     try {
-      await deleteMovement(business.id, confirming.id)
+            await deleteMovement(business.id, confirming.id, confirming.appointmentId)
       setAll((l) => l.filter((m) => m.id !== confirming.id))
       setConfirming(null)
     } catch {

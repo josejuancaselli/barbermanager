@@ -7,6 +7,9 @@ const col = (businessId) => collection(db, 'businesses', businessId, 'clients')
 export const createClient = (businessId, data) =>
   addDoc(col(businessId), {
     ...data,
+    visits: 0,
+    
+    lastVisit: '',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   })
