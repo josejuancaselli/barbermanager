@@ -6,6 +6,7 @@ import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
 import SearchBox from '../../components/ui/SearchBox'
 import Select from '../../components/ui/Select'
+import useMedia from '../../lib/useMedia'
 import { useBusiness } from '../../context/BusinessContext'
 import { formatMoney } from '../../utils/format'
 import { addCovered, mergeById, missingParts } from '../../utils/ranges'
@@ -29,15 +30,26 @@ const RANGES = [
   { value: 'custom', label: 'A elección' },
 ]
 
-const FILTERS = [
+const TYPE_TABS = [
   { value: 'all', label: 'Todos' },
   { value: 'income', label: 'Ingresos' },
   { value: 'expense', label: 'Egresos' },
-  ...METHODS,
 ]
+
+const METHOD_FILTER = [{ value: 'all', label: 'Todos' }, ...METHODS]
+
+// Para el aviso "Déficit semanal", "Superávit mensual"…
+const PERIOD_WORD = { week: 'semanal', month: 'mensual', '3m': 'trimestral', '6m': 'semestral', year: 'anual', custom: 'del período' }
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
 const norm = (s = '') => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const dmy = (s) => s.split('-').reverse().join('/')
+// "18–24 dic" (o "28 nov – 4 dic" si cruza de mes)
+const shortRange = (a, b) => {
+  const [, ma, da] = a.split('-').map(Number)
+  const [, mb, db] = b.split('-').map(Number)
+  return ma === mb ? `${da}–${db} ${MONTHS[mb - 1]}` : `${da} ${MONTHS[ma - 1]} – ${db} ${MONTHS[mb - 1]}`
+}
 const dm = (s) => s.split('-').reverse().slice(0, 2).join('/')
 const pad = (n) => String(n).padStart(2, '0')
 const sum = (list) => list.reduce((total, m) => total + (m.amount || 0), 0)
@@ -79,6 +91,7 @@ function DateField({ label, value, onChange }) {
 export default function CashPage() {
   const { business } = useBusiness()
   const today = toDateStr(new Date())
+  const isMobile = useMedia('(max-width: 720px)')
 
   const [rangeKey, setRangeKey] = useState('week')
   const [customFrom, setCustomFrom] = useState(() => addDays(toDateStr(new Date()), -6))
@@ -93,7 +106,8 @@ export default function CashPage() {
   const [services, setServices] = useState([])
   const [products, setProducts] = useState([])
   const [expenseCategories, setExpenseCategories] = useState([])
-  const [filter, setFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState('all')
+  const [methodFilter, setMethodFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [modal, setModal] = useState(null) // 'income' | 'expense' | null
@@ -108,12 +122,10 @@ export default function CashPage() {
 
   // Barberos, servicios y artículos: una sola carga por visita (nombres de barbero y conceptos del alta).
   useEffect(() => {
-    listBarbers(business.id).then(setBarbers).catch(() => { })
-    listServices(business.id)
-      .then(setServices)
-      .catch(() => { })
-    listProducts(business.id).then(setProducts).catch(() => { })
-    listExpenseCategories(business.id).then(setExpenseCategories).catch(() => { })
+    listBarbers(business.id).then(setBarbers).catch(() => {})
+    listServices(business.id).then(setServices).catch(() => {})
+    listProducts(business.id).then(setProducts).catch(() => {})
+    listExpenseCategories(business.id).then(setExpenseCategories).catch(() => {})
   }, [business.id])
 
   // Solo se descargan las fechas del período que todavía no se leyeron en esta visita.
@@ -171,7 +183,20 @@ export default function CashPage() {
     const byMethod = Object.fromEntries(
       METHODS.map((m) => [m.value, sum(income.filter((i) => i.method === m.value))])
     )
+    // Ingreso estrella: el concepto que más dinero generó en el período.
+    const byConcept = {}
+    income.forEach((m) => {
+      const name = m.category || 'Sin concepto'
+      byConcept[name] = byConcept[name] || { name, total: 0, count: 0 }
+      byConcept[name].total += m.amount || 0
+      byConcept[name].count += 1
+    })
+    const star =
+      Object.values(byConcept).sort(
+        (a, b) => b.total - a.total || b.count - a.count || a.name.localeCompare(b.name, 'es')
+      )[0] ?? null
     return {
+      star,
       income: sum(income),
       incomeCount: income.length,
       expense: sum(expense),
@@ -180,15 +205,14 @@ export default function CashPage() {
     }
   }, [list])
   const net = stats.income - stats.expense
-  const avg = stats.incomeCount ? Math.round(stats.income / stats.incomeCount) : 0
 
   const rows = useMemo(() => {
     const q = norm(search.trim())
     const ms = (m) => createdOf(m)?.getTime() ?? 0
     return list
       .filter((m) => {
-        if (filter === 'income' || filter === 'expense') return m.type === filter
-        if (filter !== 'all') return m.method === filter
+        if (typeFilter !== 'all' && m.type !== typeFilter) return false
+        if (methodFilter !== 'all' && m.method !== methodFilter) return false
         return true
       })
       .filter(
@@ -199,7 +223,7 @@ export default function CashPage() {
       .sort((a, b) => b.date.localeCompare(a.date) || ms(b) - ms(a))
     // barberOf depende de `barbers`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, filter, search, barbers])
+  }, [list, typeFilter, methodFilter, search, barbers])
 
   const whenOf = (m) => {
     const d = createdOf(m)
@@ -233,6 +257,12 @@ export default function CashPage() {
   const dash = (value) => (loading ? '—' : value)
   const signed = (n) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${formatMoney(Math.abs(n))}`
 
+  const openIncome = () => setModal('income')
+  const openExpense = () => setModal('expense')
+  const resetLimit = () => setLimit(PAGE)
+  const starAmount = stats.star ? formatMoney(stats.star.total) : ''
+  const starCount = stats.star ? `${stats.star.count} ${stats.star.count === 1 ? 'vez' : 'veces'}` : ''
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -240,36 +270,46 @@ export default function CashPage() {
           <h1>Caja</h1>
           <p className={styles.sub}>Ingresos, egresos y movimientos de tu negocio</p>
         </div>
-        <div className={styles.headerActions}>
-          <Button onClick={() => setModal('expense')}>
-            <span className={styles.sign}>−</span> Nuevo egreso
-          </Button>
-          <Button primary onClick={() => setModal('income')}>
-            <Icon name="plus" size={17} /> Nuevo ingreso
-          </Button>
-        </div>
       </header>
 
       <div className={styles.toolbar}>
-        <Select
-          variant="toolbar"
-          label="Período"
-          value={rangeKey}
-          onChange={pickRange}
-          options={RANGES}
-        />
+        {isMobile ? (
+          <Select
+            variant="compact"
+            icon="calendar"
+            label="Período"
+            value={rangeKey}
+            onChange={pickRange}
+            options={RANGES}
+            suffix={rangeKey === 'custom' ? '' : shortRange(from, to)}
+          />
+        ) : (
+          <Select variant="toolbar" label="Período" value={rangeKey} onChange={pickRange} options={RANGES} />
+        )}
         {rangeKey === 'custom' ? (
           <>
-            <DateField label="Desde" value={customFrom} onChange={(d) => { setCustomFrom(d); setLimit(PAGE) }} />
-            <DateField label="Hasta" value={customTo} onChange={(d) => { setCustomTo(d); setLimit(PAGE) }} />
+            <DateField label="Desde" value={customFrom} onChange={(d) => { setCustomFrom(d); resetLimit() }} />
+            <DateField label="Hasta" value={customTo} onChange={(d) => { setCustomTo(d); resetLimit() }} />
           </>
         ) : (
-          <span className={styles.rangeText}>
-            {dmy(from)} – {dmy(to)}
-          </span>
+          !isMobile && (
+            <span className={styles.rangeText}>
+              {dmy(from)} – {dmy(to)}
+            </span>
+          )
         )}
-
       </div>
+
+      {isMobile && (
+        <div className={styles.mobileActions}>
+          <Button onClick={openExpense}>
+            <Icon name="minus" size={17} /> Nuevo egreso
+          </Button>
+          <Button primary onClick={openIncome}>
+            <Icon name="plus" size={17} /> Nuevo ingreso
+          </Button>
+        </div>
+      )}
 
       {!valid && <div className={styles.error}>La fecha "Desde" es posterior a la fecha "Hasta".</div>}
       {(outdated || error) && (
@@ -281,97 +321,156 @@ export default function CashPage() {
         </div>
       )}
 
-      <section className={styles.metrics} aria-label="Resumen del período">
-        <article className={styles.metric}>
-          <span className={`${styles.metricIcon} ${styles.green}`}>
-            <Icon name="trophy" />
-          </span>
-          <div>
-            <span className={styles.metricLabel}>Ingresos</span>
-            <strong className={stats.income > 0 ? styles.positive : ''}>
-              {dash(signed(stats.income))}
-            </strong>
-            <small>{dash(`${stats.incomeCount} ${stats.incomeCount === 1 ? 'ingreso' : 'ingresos'}`)}</small>
+      {isMobile ? (
+        <section className={`${styles.metric} ${styles.balance}`} aria-label="Resumen del período">
+          <div className={styles.balanceTop}>
+            <span className={styles.metricIcon}>
+              <Icon name="wallet" />
+            </span>
+            <div>
+              <span className={styles.metricLabel}>Saldo neto</span>
+              <strong className={net > 0 ? styles.positive : net < 0 ? styles.negative : ''}>
+                {dash(signed(net))}
+              </strong>
+            </div>
+            {!loading && net !== 0 && (
+              <span className={`${styles.badge} ${net > 0 ? styles.badgeUp : styles.badgeDown}`}>
+                {net > 0 ? 'Superávit' : 'Déficit'} {PERIOD_WORD[rangeKey]}
+              </span>
+            )}
           </div>
-        </article>
-        <article className={styles.metric}>
-          <span className={`${styles.metricIcon} ${styles.red}`}>
-            <span className={styles.sign}>−</span>
-          </span>
-          <div>
-            <span className={styles.metricLabel}>Egresos</span>
-            <strong className={stats.expense > 0 ? styles.negative : ''}>
-              {dash(signed(-stats.expense))}
-            </strong>
-            <small>{dash(`${stats.expenseCount} ${stats.expenseCount === 1 ? 'egreso' : 'egresos'}`)}</small>
+          <small className={styles.balanceSub}>Ingresos – egresos</small>
+          <div className={styles.triple}>
+            <div>
+              <span className={styles.metricLabel}>
+                <Icon name="trendUp" size={14} /> Ingresos
+              </span>
+              <b className={styles.positive}>{dash(signed(stats.income))}</b>
+              <small>{dash(`${stats.incomeCount} ${stats.incomeCount === 1 ? 'cobro' : 'cobros'}`)}</small>
+            </div>
+            <div>
+              <span className={styles.metricLabel}>
+                <Icon name="trendDown" size={14} /> Egresos
+              </span>
+              <b className={styles.negative}>{dash(signed(-stats.expense))}</b>
+              <small>{dash(`${stats.expenseCount} ${stats.expenseCount === 1 ? 'gasto' : 'gastos'}`)}</small>
+            </div>
+            <div>
+              <span className={styles.metricLabel}>
+                <Icon name="star" size={14} /> Ingreso estrella
+              </span>
+              <b>{dash(stats.star ? stats.star.name : '—')}</b>
+              <small>{dash(stats.star ? `${starAmount} · ${starCount}` : 'Sin ingresos')}</small>
+            </div>
           </div>
-        </article>
-        <article className={styles.metric}>
-          <span className={styles.metricIcon}>
-            <Icon name="dollar" />
-          </span>
-          <div>
-            <span className={styles.metricLabel}>Saldo neto</span>
-            <strong className={net > 0 ? styles.positive : net < 0 ? styles.negative : ''}>
-              {dash(signed(net))}
-            </strong>
-            <small>Ingresos − egresos</small>
-          </div>
-        </article>
-        <article className={styles.metric}>
-          <span className={styles.metricIcon}>
-            <Icon name="dollar" />
-          </span>
-          <div>
-            <span className={styles.metricLabel}>Promedio por ingreso</span>
-            <strong>{dash(formatMoney(avg))}</strong>
-            <small>Ingresos ÷ cantidad de ingresos</small>
-          </div>
-        </article>
-      </section>
-
-      <div className={styles.methods}>
-        {METHODS.map((m) => (
-          <span key={m.value}>
-            {m.label}: <b>{dash(formatMoney(stats.byMethod[m.value]))}</b>
-          </span>
-        ))}
-      </div>
+        </section>
+      ) : (
+        <section className={styles.metrics} aria-label="Resumen del período">
+          <article className={styles.metric}>
+            <span className={`${styles.metricIcon} ${styles.green}`}>
+              <Icon name="trendUp" />
+            </span>
+            <div>
+              <span className={styles.metricLabel}>Ingresos</span>
+              <strong className={stats.income > 0 ? styles.positive : ''}>{dash(signed(stats.income))}</strong>
+              <small>{dash(`${stats.incomeCount} ${stats.incomeCount === 1 ? 'ingreso' : 'ingresos'}`)}</small>
+            </div>
+          </article>
+          <article className={styles.metric}>
+            <span className={`${styles.metricIcon} ${styles.red}`}>
+              <Icon name="trendDown" />
+            </span>
+            <div>
+              <span className={styles.metricLabel}>Egresos</span>
+              <strong className={stats.expense > 0 ? styles.negative : ''}>{dash(signed(-stats.expense))}</strong>
+              <small>{dash(`${stats.expenseCount} ${stats.expenseCount === 1 ? 'egreso' : 'egresos'}`)}</small>
+            </div>
+          </article>
+          <article className={styles.metric}>
+            <span className={styles.metricIcon}>
+              <Icon name="dollar" />
+            </span>
+            <div>
+              <span className={styles.metricLabel}>Saldo neto</span>
+              <strong className={net > 0 ? styles.positive : net < 0 ? styles.negative : ''}>{dash(signed(net))}</strong>
+              <small>Ingresos − egresos</small>
+            </div>
+          </article>
+          <article className={styles.metric}>
+            <span className={`${styles.metricIcon} ${styles.orange}`}>
+              <Icon name="star" />
+            </span>
+            <div>
+              <span className={styles.metricLabel}>Ingreso estrella</span>
+              <strong className={styles.starName}>{dash(stats.star ? stats.star.name : '—')}</strong>
+              <small>{dash(stats.star ? `${starAmount} · ${starCount}` : 'Sin ingresos en el período')}</small>
+            </div>
+          </article>
+        </section>
+      )}
 
       <div className={styles.columns}>
         <section className={styles.panel}>
-          <div className={styles.panelHead}>
-            <h2>Movimientos</h2>
-            <p>{loading ? 'Cargando…' : `${rows.length} ${rows.length === 1 ? 'movimiento' : 'movimientos'}`}</p>
+          <div className={`${styles.panelHead} ${styles.movHead}`}>
+            <div>
+              <h2>Movimientos</h2>
+              <p>{loading ? 'Cargando…' : `${rows.length} ${rows.length === 1 ? 'movimiento' : 'movimientos'}`}</p>
+            </div>
+            {!isMobile && (
+              <div className={styles.headActions}>
+                <Button primary onClick={openIncome}>
+                  <Icon name="plus" size={17} /> Ingreso
+                </Button>
+                <Button danger onClick={openExpense}>
+                  <Icon name="minus" size={17} /> Egreso
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className={styles.filters}>
-            <SearchBox
-              value={search}
-              onChange={(v) => {
-                setSearch(v)
-                setLimit(PAGE)
-              }}
-              placeholder="Buscar por concepto, cliente o barbero..."
-              label="Buscar movimiento"
-              width="340px"
-              focusWidth="100%"
-            />
-            <div className={styles.seg} role="group" aria-label="Filtrar movimientos">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.value}
-                  type="button"
-                  className={filter === f.value ? styles.on : ''}
-                  aria-pressed={filter === f.value}
-                  onClick={() => {
-                    setFilter(f.value)
-                    setLimit(PAGE)
-                  }}
-                >
-                  {f.label}
-                </button>
-              ))}
+            <div className={styles.tabsRow}>
+              <SearchBox
+                value={search}
+                onChange={(v) => {
+                  setSearch(v)
+                  resetLimit()
+                }}
+                placeholder="Buscar movimiento…"
+                label="Buscar movimiento"
+                width={isMobile ? '100%' : '230px'}
+                focusWidth={isMobile ? '100%' : '330px'}
+              />
+              <div className={styles.seg} role="group" aria-label="Tipo de movimiento">
+                {TYPE_TABS.map((f) => (
+                  <button
+                    key={f.value}
+                    type="button"
+                    className={typeFilter === f.value ? styles.on : ''}
+                    aria-pressed={typeFilter === f.value}
+                    onClick={() => {
+                      setTypeFilter(f.value)
+                      resetLimit()
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <Select
+                variant="compact"
+                icon="filter"
+                prefix="Medio: "
+                align="right"
+                label="Medio de pago"
+                value={methodFilter}
+                onChange={(v) => {
+                  setMethodFilter(v)
+                  resetLimit()
+                }}
+                options={METHOD_FILTER}
+                
+              />
             </div>
           </div>
 
@@ -402,12 +501,20 @@ export default function CashPage() {
                   </span>
                   <div className={styles.concept}>
                     <strong>{m.category || 'Sin concepto'}</strong>
-                    {detail && <small>{detail}</small>}
+                    {detail && !isMobile && <small>{detail}</small>}
                   </div>
                   <div className={styles.cells}>
-                    <span>{barberOf(m) || '—'}</span>
-                    <span>{whenOf(m)}</span>
-                    <span>{METHOD_LABEL[m.method] ?? '—'}</span>
+                    {isMobile ? (
+                      <span>
+                        {[detail, barberOf(m), whenOf(m), METHOD_LABEL[m.method]].filter(Boolean).join(' · ')}
+                      </span>
+                    ) : (
+                      <>
+                        <span>{barberOf(m) || '—'}</span>
+                        <span>{whenOf(m)}</span>
+                        <span>{METHOD_LABEL[m.method] ?? '—'}</span>
+                      </>
+                    )}
                   </div>
                   <strong className={`${styles.amount} ${income ? styles.positive : styles.negative}`}>
                     {income ? '+' : '-'}
@@ -448,12 +555,14 @@ export default function CashPage() {
             const pct = stats.income ? Math.round((value / stats.income) * 100) : 0
             return (
               <div className={styles.dist} key={m.value}>
-                <span>{m.label}</span>
+                <span className={styles.distName}>
+                  {!isMobile && <Icon name={m.icon} size={16} />}
+                  {m.label}
+                </span>
+                <b>{dash(`${formatMoney(value)} (${pct}%)`)}</b>
                 <div className={styles.bar}>
                   <i style={{ width: `${loading ? 0 : pct}%` }} />
                 </div>
-                <b>{dash(`${pct}%`)}</b>
-                <small>{dash(formatMoney(value))}</small>
               </div>
             )
           })}
@@ -463,13 +572,14 @@ export default function CashPage() {
       {modal && (
         <Modal
           title={modal === 'income' ? 'Nuevo ingreso' : 'Nuevo egreso'}
-          icon="dollar"
+          icon={modal === 'income' ? 'trendUp' : 'trendDown'}
+          badge
           sheet
           onClose={() => setModal(null)}
         >
           <QuickMovement
-            key={modal}
             initialType={modal}
+            onTypeChange={setModal}
             services={services}
             products={products}
             showDate

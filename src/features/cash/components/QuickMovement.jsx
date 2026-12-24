@@ -5,11 +5,13 @@ import Dropdown from '../../../components/ui/Dropdown'
 import Icon from '../../../components/ui/Icon'
 import Select from '../../../components/ui/Select'
 import { useBusiness } from '../../../context/BusinessContext'
+import { formatMoney } from '../../../utils/format'
 import { toDateStr } from '../../agenda/time'
 import { METHODS, addMovement } from '../api'
 import styles from './QuickMovement.module.css'
 
 const byName = (a, b) => a.name.localeCompare(b.name, 'es')
+const QUICK = [5000, 10000, 25000]
 const dateLabel = (s) => s.split('-').reverse().join('/')
 
 // Caja express: ingresos que no son cortes y egresos, en pocos toques.
@@ -18,12 +20,14 @@ const dateLabel = (s) => s.split('-').reverse().join('/')
 // - `services`: si se pasan, también son conceptos de ingreso (para cargar un corte olvidado).
 // - `showDate`: muestra el campo Fecha (Caja, para cargar movimientos de días anteriores).
 // - `initialType`: 'income' | 'expense'.
+// - `onTypeChange`: avisa al cambiar de pestaña (el título del modal sigue al tipo).
 export default function QuickMovement({
   products = [],
   expenseCategories = [],
   services = [],
   showDate = false,
   initialType = 'income',
+  onTypeChange,
   onSaved,
   onCancel,
 }) {
@@ -61,6 +65,7 @@ export default function QuickMovement({
 
   const changeType = (t) => {
     setType(t)
+    onTypeChange?.(t)
     setChoice('')
     setError('')
   }
@@ -96,6 +101,28 @@ export default function QuickMovement({
     }
   }
 
+  const chosen = options.find((o) => o.key === choice)
+  const conceptField = (
+    <div className={styles.field}>
+      <div className={styles.labelRow}>
+        <span className={styles.label}>Concepto</span>
+        {chosen && (
+          <span className={styles.tagChip}>
+            <Icon name="tag" size={13} />
+            {chosen.label}
+          </span>
+        )}
+      </div>
+      <Select
+        label="Concepto"
+        placeholder="Elegí uno"
+        value={choice}
+        onChange={(key) => pick(options.find((o) => o.key === key))}
+        options={options.map((o) => ({ value: o.key, label: o.label }))}
+      />
+    </div>
+  )
+
   return (
     <form className={styles.form} onSubmit={submit}>
       <div className={styles.seg} role="group" aria-label="Tipo de movimiento">
@@ -105,6 +132,7 @@ export default function QuickMovement({
           aria-pressed={type === 'income'}
           onClick={() => changeType('income')}
         >
+          <Icon name="trendUp" size={18} />
           Ingreso
         </button>
         <button
@@ -113,56 +141,67 @@ export default function QuickMovement({
           aria-pressed={type === 'expense'}
           onClick={() => changeType('expense')}
         >
+          <Icon name="trendDown" size={18} />
           Egreso
         </button>
       </div>
 
-      <label className={styles.money}>
-        <span>$</span>
-        <input
-          value={amount ? Number(amount).toLocaleString('es-AR') : ''}
-          onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
-          inputMode="numeric"
-          placeholder="0"
-          aria-label="Monto"
-          autoFocus
-        />
-      </label>
-
-      {showDate && (
-        <Dropdown
-          trigger={({ open, toggle }) => (
-            <button
-              type="button"
-              className={`${styles.dateBtn} ${open ? styles.open : ''}`}
-              onClick={toggle}
-              aria-label="Fecha"
-            >
-              <Icon name="calendar" size={18} />
-              <span>{dateLabel(date)}</span>
-              <Icon name="chevronDown" size={16} />
+      <div className={styles.field}>
+        <span className={styles.label}>Monto</span>
+        <label className={styles.money}>
+          <span>$</span>
+          <input
+            value={amount ? Number(amount).toLocaleString('es-AR') : ''}
+            onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+            inputMode="numeric"
+            placeholder="0"
+            aria-label="Monto"
+            autoFocus
+          />
+        </label>
+        <div className={styles.quick}>
+          {QUICK.map((q) => (
+            <button type="button" key={q} onClick={() => setAmount(String((Number(amount) || 0) + q))}>
+              + {formatMoney(q)}
             </button>
-          )}
-        >
-          {(close) => (
-            <Calendar
-              value={date}
-              onSelect={(d) => {
-                setDate(d)
-                close()
-              }}
-            />
-          )}
-        </Dropdown>
-      )}
+          ))}
+        </div>
+      </div>
 
-      <Select
-        label="Concepto"
-        placeholder="Elegí un concepto"
-        value={choice}
-        onChange={(key) => pick(options.find((o) => o.key === key))}
-        options={options.map((o) => ({ value: o.key, label: o.label }))}
-      />
+      {showDate ? (
+        <div className={styles.pair}>
+          <div className={styles.field}>
+            <span className={styles.label}>Fecha</span>
+            <Dropdown
+              trigger={({ open, toggle }) => (
+                <button
+                  type="button"
+                  className={`${styles.dateBtn} ${open ? styles.open : ''}`}
+                  onClick={toggle}
+                  aria-label="Fecha"
+                >
+                  <Icon name="calendar" size={18} />
+                  <span>{dateLabel(date)}</span>
+                  <Icon name="chevronDown" size={16} />
+                </button>
+              )}
+            >
+              {(close) => (
+                <Calendar
+                  value={date}
+                  onSelect={(d) => {
+                    setDate(d)
+                    close()
+                  }}
+                />
+              )}
+            </Dropdown>
+          </div>
+          {conceptField}
+        </div>
+      ) : (
+        conceptField
+      )}
       {type === 'income' && products.length === 0 && services.length === 0 && (
         <p className={styles.hint}>Cargá tus artículos en Servicios → Otros para verlos acá.</p>
       )}
@@ -170,18 +209,27 @@ export default function QuickMovement({
         <p className={styles.hint}>Cargá tus conceptos en Configuración → Conceptos de egreso para verlos acá.</p>
       )}
 
-      <div className={styles.chips} role="group" aria-label="Método de pago">
-        {METHODS.map((m) => (
-          <button
-            type="button"
-            key={m.value}
-            className={method === m.value ? styles.on : ''}
-            aria-pressed={method === m.value}
-            onClick={() => setMethod(m.value)}
-          >
-            {m.label}
-          </button>
-        ))}
+      <div className={styles.field}>
+        <span className={styles.label}>Medio de pago</span>
+        <div className={styles.methods} role="group" aria-label="Medio de pago">
+          {METHODS.map((m) => (
+            <button
+              type="button"
+              key={m.value}
+              className={method === m.value ? styles.on : ''}
+              aria-pressed={method === m.value}
+              onClick={() => setMethod(m.value)}
+            >
+              {method === m.value && (
+                <i className={styles.checkBadge}>
+                  <Icon name="check" size={12} />
+                </i>
+              )}
+              <Icon name={m.icon} size={26} />
+              {m.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {showNote ? (
@@ -189,25 +237,27 @@ export default function QuickMovement({
           className={styles.note}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Nota (opcional)"
+          placeholder="Nota u observaciones (opcional)"
           aria-label="Nota"
           maxLength={120}
         />
       ) : (
         <button type="button" className={styles.noteBtn} onClick={() => setShowNote(true)}>
-          Agregar nota
+          <Icon name="plus" size={16} />
+          Agregar nota u observaciones
         </button>
       )}
 
       {error && <p className={styles.error}>{error}</p>}
 
       <div className={styles.foot}>
-        <button type="button" className={styles.cancel} onClick={onCancel} disabled={saving}>
+        <Button type="button" onClick={onCancel} disabled={saving}>
           Cancelar
-        </button>
+        </Button>
         <Button primary type="submit" disabled={saving}>
-  {saving ? 'Guardando…' : 'Guardar'}
-</Button>
+          <Icon name="check" size={18} />
+          {saving ? 'Guardando…' : 'Guardar'}
+        </Button>
       </div>
     </form>
   )

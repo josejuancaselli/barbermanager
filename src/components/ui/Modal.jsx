@@ -3,7 +3,7 @@ import Icon from './Icon'
 import styles from './Modal.module.css'
 
 // `sheet`: modal angosto que en celular sube desde abajo.
-export default function Modal({ title, subtitle, icon, wide, sheet, onClose, children }) {
+export default function Modal({ title, subtitle, icon, wide, sheet, onClose, children, badge }) {
   const overlay = useRef(null)
 
   useEffect(() => {
@@ -40,7 +40,14 @@ export default function Modal({ title, subtitle, icon, wide, sheet, onClose, chi
         aria-label={title}
       >
         <div className={styles.head}>
-          {icon && <Icon name={icon} size={36} />}
+          {icon &&
+            (badge ? (
+              <span className={styles.badge}>
+                <Icon name={icon} size={22} />
+              </span>
+            ) : (
+              <Icon name={icon} size={36} />
+            ))}
           <div className={styles.titles}>
             <h2 className={styles.title}>{title}</h2>
             {subtitle && <p className={styles.sub}>{subtitle}</p>}

@@ -16,9 +16,9 @@ import { applyClientStats, readClientStats } from '../clients/stats'
 import { toDateStr } from '../agenda/time'
 
 export const METHODS = [
-  { value: 'cash', label: 'Efectivo' },
-  { value: 'transfer', label: 'Transferencia' },
-  { value: 'card', label: 'Tarjeta' },
+  { value: 'cash', label: 'Efectivo', icon: 'cash' },
+  { value: 'transfer', label: 'Transferencia', icon: 'phoneMobile' },
+  { value: 'card', label: 'Tarjeta', icon: 'card' },
 ]
 
 export const METHOD_LABEL = Object.fromEntries(METHODS.map((m) => [m.value, m.label]))

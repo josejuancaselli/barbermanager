@@ -440,7 +440,7 @@ export default function DashboardPage() {
       )}
 
       {modal === 'movement' && (
-        <Modal title="Movimiento rápido" icon="dollar" sheet onClose={() => setModal(null)}>
+        <Modal title="Movimiento rápido" icon="dollar" badge sheet onClose={() => setModal(null)}>
           <QuickMovement
             products={products}
             expenseCategories={expenseCategories}

@@ -26,7 +26,16 @@ const PATHS = {
   calendarPlus: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5',
   userPlus: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6',
   chevronDown: 'm5 9 7 7 7-7',
-    gift: 'M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7S10.5 3.5 8.5 4.2 9 7 12 7zM12 7s1.5-3.5 3.5-2.8S15 7 12 7z',
+  trendUp: 'm3 17 6-6 4 4 8-8M15 7h6v6',
+  trendDown: 'm3 7 6 6 4-4 8 8M15 17h6v-6',
+  check: 'm5 12.5 4.5 4.5L19 7.5',
+  minus: 'M5 12h14',
+  cash: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6.5 12h.01M17.5 12h.01',
+  phoneMobile: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+  card: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 10h18M7 15h3',
+  filter: 'M4 5h16l-6 7v6l-4 2v-8z',
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11M16 14h.01',
+  gift: 'M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7S10.5 3.5 8.5 4.2 9 7 12 7zM12 7s1.5-3.5 3.5-2.8S15 7 12 7z',
 }
 
 export default function Icon({ name, size = 20 }) {

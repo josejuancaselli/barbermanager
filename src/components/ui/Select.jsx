@@ -32,7 +32,9 @@ function List({ options, value, onPick }) {
 }
 
 // Selector desplegable propio (reemplaza al <select> nativo).
-// `options`: [{ value, label, color? }]. `variant`: 'field' (formularios), 'toolbar' (filtros de página) o 'bare' (sin borde, dentro de otra caja).
+// `options`: [{ value, label, color? }]. `variant`: 'field' (formularios), 'toolbar' (filtros de página),
+// 'compact' (filtro chico con ícono) o 'bare' (sin borde, dentro de otra caja).
+// `icon`: ícono antes del texto. `prefix`: texto antes del valor elegido ("Medio: "). `suffix`: dato extra después ("18–24 dic").
 export default function Select({
   value,
   onChange,
@@ -42,6 +44,9 @@ export default function Select({
   variant = 'field',
   align = 'left',
   className = '',
+  icon,
+  prefix = '',
+  suffix = '',
 }) {
   const current = options.find((o) => o.value === value)
 
@@ -58,7 +63,16 @@ export default function Select({
           onClick={toggle}
         >
           {current?.color && <i style={{ background: current.color }} />}
-          <span className={current ? '' : styles.placeholder}>{current?.label ?? placeholder}</span>
+          <span className={`${current ? '' : styles.placeholder} ${icon ? styles.lead : ''}`}>
+            {icon && <Icon name={icon} size={16} />}
+            {icon ? (
+              <span>{current ? `${prefix}${current.label}${suffix ? ` · ${suffix}` : ''}` : placeholder}</span>
+            ) : current ? (
+              `${prefix}${current.label}${suffix ? ` · ${suffix}` : ''}`
+            ) : (
+              placeholder
+            )}
+          </span>
           <Icon name="chevronDown" size={16} />
         </button>
       )}

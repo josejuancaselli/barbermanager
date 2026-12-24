@@ -117,3 +117,33 @@
 .trigger > span.placeholder {
   color: var(--muted);
 }
+
+/* Filtro chico con ícono (Caja: período en celular, Medio) */
+.compact {
+  width: auto;
+  height: 40px;
+  padding: 0 12px;
+  gap: 8px;
+  border-color: var(--card-border);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 0.875rem;
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lead > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.lead > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

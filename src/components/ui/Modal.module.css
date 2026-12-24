@@ -114,3 +114,15 @@
   background: var(--line);
   color: var(--ink);
 }
+
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
+  color: var(--accent);
+  box-shadow: var(--shadow-1);
+}
