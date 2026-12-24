@@ -4,6 +4,7 @@ import Calendar from '../../components/ui/Calendar'
 import Dropdown from '../../components/ui/Dropdown'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
+import SearchBox from '../../components/ui/SearchBox'
 import Select from '../../components/ui/Select'
 import { useBusiness } from '../../context/BusinessContext'
 import { formatMoney } from '../../utils/format'
@@ -87,7 +88,7 @@ export default function CashPage() {
   const [covered, setCovered] = useState([])
   const [failedKey, setFailedKey] = useState(null)
   const [error, setError] = useState('')
-    const [outdated, setOutdated] = useState(false) // otro dispositivo cambió la caja desde que se cargó
+  const [outdated, setOutdated] = useState(false) // otro dispositivo cambió la caja desde que se cargó
   const [barbers, setBarbers] = useState([])
   const [services, setServices] = useState([])
   const [products, setProducts] = useState([])
@@ -109,10 +110,10 @@ export default function CashPage() {
   useEffect(() => {
     listBarbers(business.id).then(setBarbers).catch(() => { })
     listServices(business.id)
-      .then((list) => setServices(list.filter((s) => s.active)))
+      .then(setServices)
       .catch(() => { })
-        listProducts(business.id).then(setProducts).catch(() => {})
-    listExpenseCategories(business.id).then(setExpenseCategories).catch(() => {})
+    listProducts(business.id).then(setProducts).catch(() => { })
+    listExpenseCategories(business.id).then(setExpenseCategories).catch(() => { })
   }, [business.id])
 
   // Solo se descargan las fechas del período que todavía no se leyeron en esta visita.
@@ -136,7 +137,7 @@ export default function CashPage() {
       })
       .catch(() => {
         if (off) return
-                setError('No se pudieron cargar los movimientos.')
+        setError('No se pudieron cargar los movimientos.')
         setFailedKey(missing.map(([a, b]) => `${a}_${b}`).join('|'))
       })
     return () => {
@@ -215,7 +216,7 @@ export default function CashPage() {
     setDeleting(true)
     setDeleteError('')
     try {
-            await deleteMovement(business.id, confirming.id, confirming.appointmentId)
+      await deleteMovement(business.id, confirming.id, confirming.appointmentId)
       setAll((l) => l.filter((m) => m.id !== confirming.id))
       setConfirming(null)
     } catch {
@@ -267,11 +268,11 @@ export default function CashPage() {
             {dmy(from)} – {dmy(to)}
           </span>
         )}
-      
+
       </div>
 
       {!valid && <div className={styles.error}>La fecha "Desde" es posterior a la fecha "Hasta".</div>}
-            {(outdated || error) && (
+      {(outdated || error) && (
         <div className={`${styles.banner} ${error ? styles.error : styles.notice}`}>
           <span>{error || 'Se registraron cambios en la caja desde otro dispositivo.'}</span>
           <Button onClick={refresh} disabled={loading}>
@@ -345,19 +346,17 @@ export default function CashPage() {
           </div>
 
           <div className={styles.filters}>
-            <label className={styles.searchWrap}>
-              <Icon name="search" size={18} />
-              <input
-                type="search"
-                aria-label="Buscar movimiento"
-                placeholder="Buscar por concepto, cliente o barbero..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setLimit(PAGE)
-                }}
-              />
-            </label>
+            <SearchBox
+              value={search}
+              onChange={(v) => {
+                setSearch(v)
+                setLimit(PAGE)
+              }}
+              placeholder="Buscar por concepto, cliente o barbero..."
+              label="Buscar movimiento"
+              width="340px"
+              focusWidth="100%"
+            />
             <div className={styles.seg} role="group" aria-label="Filtrar movimientos">
               {FILTERS.map((f) => (
                 <button

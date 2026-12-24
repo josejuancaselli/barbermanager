@@ -3,7 +3,7 @@ import { useBusiness } from '../../context/BusinessContext'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
-import Select from '../../components/ui/Select'
+import SearchBox from '../../components/ui/SearchBox'
 import ServiceDetail from './components/ServiceDetail'
 import ServiceForm from './components/ServiceForm'
 import OthersSection from '../products/components/OthersSection'
@@ -13,18 +13,11 @@ import styles from './ServicesPage.module.css'
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-const FILTERS = [
-  { value: 'active', label: 'Activos' },
-  { value: 'inactive', label: 'Inactivos' },
-  { value: 'all', label: 'Todos' },
-]
-
 export default function ServicesPage() {
   const { business } = useBusiness()
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('active')
   const [selectedId, setSelectedId] = useState(null)
   const [editing, setEditing] = useState(null) // null: cerrado, {}: nuevo, {id, ...}: existente
   const [confirming, setConfirming] = useState(null)
@@ -37,17 +30,13 @@ export default function ServicesPage() {
     })
   }, [business.id])
 
-  const patch = async (id, data) => {
-    await updateService(business.id, id, data)
-    setServices((ss) => ss.map((s) => (s.id === id ? { ...s, ...data } : s)))
-  }
-
   const save = async (data) => {
     if (editing.id) {
-      await patch(editing.id, data)
+      await updateService(business.id, editing.id, data)
+      setServices((ss) => ss.map((s) => (s.id === editing.id ? { ...s, ...data } : s)))
     } else {
       const ref = await createService(business.id, data)
-      setServices((ss) => [...ss, { id: ref.id, ...data, active: true }])
+      setServices((ss) => [...ss, { id: ref.id, ...data }])
       setSelectedId(ref.id)
     }
     setEditing(null)
@@ -65,13 +54,11 @@ export default function ServicesPage() {
   }
 
   const q = norm(search.trim())
-  const visible = services
-    .filter((s) => filter === 'all' || (filter === 'active') === s.active)
-    .filter((s) => norm(s.name).includes(q))
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  const sorted = [...services].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  const matches = (s) => norm(s.name).includes(q)
+  const found = sorted.filter(matches).length
 
   const selected = services.find((s) => s.id === selectedId)
-  const activeCount = services.filter((s) => s.active).length
 
   return (
     <>
@@ -85,119 +72,97 @@ export default function ServicesPage() {
             <p className={styles.sub}>Gestioná los servicios de tu barbería</p>
           </div>
         </div>
-        <div className={styles.desktopAdd}>
-          <Button primary onClick={() => setEditing({})}>
-            <Icon name="plus" size={18} /> Nuevo servicio
-          </Button>
-        </div>
+
+        <SearchBox
+          value={search}
+          onChange={setSearch}
+          placeholder="Buscar servicio..."
+          label="Buscar servicio"
+          count={q ? { found, total: sorted.length } : null}
+        />
       </div>
-
-      <div className={styles.bar}>
-        <label className={styles.searchWrap}>
-          <Icon name="search" />
-          <input
-            className={styles.search}
-            type="search"
-            aria-label="Buscar servicio"
-            placeholder="Buscar servicio..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-
-        <div className={styles.desktopSelect}>
-          <Select
-            variant="toolbar"
-            label="Filtrar servicios"
-            value={filter}
-            onChange={setFilter}
-            options={FILTERS}
-          />
-        </div>
-
-        <div className={styles.mobilePills} role="group" aria-label="Filtrar servicios">
-          {FILTERS.map((item) => {
-            const active = filter === item.value
-            return (
-              <button
-                key={item.value}
-                type="button"
-                className={`${styles.pillFilter} ${active ? styles.pillFilterActive : ''}`}
-                aria-pressed={active}
-                onClick={() => setFilter(item.value)}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {!loading && (
-        <p className={styles.count}>
-          {activeCount} {activeCount === 1 ? 'servicio activo' : 'servicios activos'}
-        </p>
-      )}
 
       <div className={`${styles.layout} ${selected ? styles.hasSel : ''}`}>
-        <div className={styles.list}>
+        <section className={styles.panel}>
+          <div className={styles.panelHead}>
+            <h2>Servicios</h2>
+            {!loading && <span className={styles.badge}>{services.length}</span>}
+          </div>
+
           {loading && <p className={styles.empty}>Cargando...</p>}
-          {!loading && visible.length === 0 && <p className={styles.empty}>No hay servicios para mostrar.</p>}
-          {visible.map((s) => (
-            <button
-              key={s.id}
-              className={`${styles.row} ${s.id === selectedId ? styles.sel : ''}`}
-              onClick={() => setSelectedId(s.id)}
-            >
-              <span className={styles.ico}>
-                <Icon name="scissors" size={22} />
-              </span>
-              <span className={styles.main}>
-                <span className={styles.name}>{s.name}</span>
-                <span className={styles.meta}>
-                  <Icon name="tag" size={14} />
-                  <span>
-                    {formatMoney(s.price)}
-                    {s.duration ? ` · ${formatDuration(s.duration)}` : ''}
-                  </span>
+
+          {!loading && (
+            <div className={styles.grid}>
+              {sorted.map((s, i) => {
+                const on = s.id === selectedId
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    style={{ '--i': Math.min(i, 8) }}
+                    className={`${styles.card} ${on ? styles.sel : ''} ${q && !matches(s) ? styles.dim : ''}`}
+                    onClick={() => setSelectedId(on ? null : s.id)}
+                  >
+                    <span className={styles.ico}>
+                      <Icon name="scissors" size={22} />
+                    </span>
+                    <span className={styles.txt}>
+                      <span className={styles.name}>{s.name}</span>
+                      <span className={styles.meta}>
+                        <b>{formatMoney(s.price)}</b>
+                        {s.duration && (
+                          <span className={styles.dur}>
+                            <Icon name="clock" size={14} />
+                            {formatDuration(s.duration)}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+
+              <button
+                type="button"
+                className={styles.add}
+                style={{ '--i': Math.min(sorted.length, 8) }}
+                onClick={() => setEditing({})}
+              >
+                <span className={styles.addIco}>
+                  <Icon name="plus" size={20} />
                 </span>
-              </span>
-              <span className={`${styles.pill} ${s.active ? '' : styles.off}`}>
-                {s.active ? 'Activo' : 'Inactivo'}
-              </span>
-              <Icon name="chevronRight" size={18} />
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.detail}>
-          {selected ? (
-            <ServiceDetail
-              service={selected}
-              onEdit={() => setEditing(selected)}
-              onToggle={async () => {
-                await patch(selected.id, { active: !selected.active })
-                setSelectedId(null)
-              }}
-              onDelete={() => {
-                setDeleteError('')
-                setConfirming(selected)
-              }}
-              onBack={() => setSelectedId(null)}
-            />
-          ) : (
-            <p className={styles.placeholder}>Seleccioná un servicio para ver su ficha.</p>
+                Nuevo servicio
+              </button>
+            </div>
           )}
-        </div>
-      </div>
 
-      <div className={styles.mobileAdd}>
-        <Button primary onClick={() => setEditing({})}>
-          <Icon name="plus" size={18} /> Nuevo servicio
-        </Button>
-      </div>
+          {!loading && sorted.length === 0 && <p className={styles.hint}>Todavía no cargaste servicios.</p>}
+        </section>
 
-        <OthersSection />
+        <aside className={styles.side}>
+          <div className={styles.detail}>
+            {selected ? (
+              <ServiceDetail
+                service={selected}
+                onEdit={() => setEditing(selected)}
+                onDelete={() => {
+                  setDeleteError('')
+                  setConfirming(selected)
+                }}
+                onBack={() => setSelectedId(null)}
+              />
+            ) : (
+              <div className={styles.placeholder}>
+                <Icon name="scissors" size={28} />
+                <p>Seleccioná un servicio para ver su ficha.</p>
+              </div>
+            )}
+          </div>
+
+          <OthersSection />
+        </aside>
+      </div>
 
       {editing && (
         <Modal title={editing.id ? 'Editar servicio' : 'Nuevo servicio'} onClose={() => setEditing(null)}>
@@ -208,7 +173,8 @@ export default function ServicesPage() {
       {confirming && (
         <Modal title="Eliminar servicio" onClose={() => setConfirming(null)}>
           <p className={styles.confirmText}>
-            ¿Eliminar <b>{confirming.name}</b>? Esta acción no se puede deshacer.
+            ¿Eliminar <b>{confirming.name}</b>? Esta acción no se puede deshacer. Los turnos y movimientos ya
+            registrados conservan su nombre y precio.
           </p>
           {deleteError && <p className={styles.error}>{deleteError}</p>}
           <div className={styles.confirmActions}>

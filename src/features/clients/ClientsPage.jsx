@@ -3,6 +3,7 @@ import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Modal from '../../components/ui/Modal'
+import SearchBox from '../../components/ui/SearchBox'
 import { addDays, toDateStr } from '../agenda/time'
 
 import ClientDetail from './components/ClientDetail'
@@ -102,17 +103,14 @@ export default function ClientsPage() {
       </div>
 
       <div className={styles.bar}>
-        <label className={styles.searchWrap}>
-          <Icon name="search" />
-          <input
-            className={styles.search}
-            type="search"
-            aria-label="Buscar cliente"
-            placeholder="Buscar por nombre o teléfono..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
+                <SearchBox
+          value={search}
+          onChange={setSearch}
+          placeholder="Buscar por nombre o teléfono..."
+          label="Buscar cliente"
+          width="320px"
+          focusWidth="480px"
+        />
       </div>
 
       <div className={styles.kpis}>

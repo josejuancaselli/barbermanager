@@ -117,14 +117,10 @@ export default function OthersSection() {
   return (
     <section className={styles.section}>
       <div className={styles.head}>
-        <div>
-          <h2>Otros</h2>
-          <p>Artículos que vendés además de los servicios (gaseosas, café, cremas...)</p>
-        </div>
-        <Button primary onClick={() => setEditing({})} disabled={loadError}>
-          <Icon name="plus" size={18} /> Nuevo
-        </Button>
+        <h2>Otros</h2>
+        {!loading && !loadError && <span className={styles.badge}>{sorted.length}</span>}
       </div>
+      <p className={styles.sub}>Artículos que vendés además de los servicios (gaseosas, café, cremas...)</p>
 
       <div className={styles.list}>
         {loading && <p className={styles.empty}>Cargando...</p>}
@@ -139,20 +135,38 @@ export default function OthersSection() {
               <span>{formatMoney(p.price)}</span>
             </div>
             <div className={styles.rowActions}>
-              <Button onClick={() => setEditing(p)}>Editar</Button>
-              <Button
-                danger
+              <button
+                type="button"
+                className={styles.circle}
+                onClick={() => setEditing(p)}
+                aria-label={`Editar ${p.name}`}
+                title="Editar"
+              >
+                <Icon name="pencil" size={16} />
+              </button>
+              <button
+                type="button"
+                className={`${styles.circle} ${styles.circleDanger}`}
                 onClick={() => {
                   setActionError('')
                   setConfirming(p)
                 }}
+                aria-label={`Eliminar ${p.name}`}
+                title="Eliminar"
               >
-                Eliminar
-              </Button>
+                <Icon name="trash" size={16} />
+              </button>
             </div>
           </div>
         ))}
       </div>
+
+      <button type="button" className={styles.add} onClick={() => setEditing({})} disabled={loadError}>
+        <span className={styles.addIco}>
+          <Icon name="plus" size={16} />
+        </span>
+        Nuevo artículo
+      </button>
 
       {editing && (
         <Modal

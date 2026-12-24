@@ -4,6 +4,7 @@ import Button from '../../../components/ui/Button'
 import Calendar from '../../../components/ui/Calendar'
 import Dropdown from '../../../components/ui/Dropdown'
 import Icon from '../../../components/ui/Icon'
+import SearchBox from '../../../components/ui/SearchBox'
 import { useBusiness } from '../../../context/BusinessContext'
 import { formatDuration, formatMoney } from '../../../utils/format'
 import { useClients } from '../../clients/ClientsContext'
@@ -113,9 +114,7 @@ export default function AppointmentForm({
   useEffect(() => {
     
     listServices(business.id).then((s) => {
-      const list = s
-        .filter((x) => x.active !== false || x.id === own?.id)
-        .map((x) => (x.id === own?.id ? own : x))
+      const list = s.map((x) => (x.id === own?.id ? own : x))
       if (own && !list.some((x) => x.id === own.id)) list.push(own)
       setServices(list)
     })
@@ -246,16 +245,14 @@ export default function AppointmentForm({
           </>
         ) : (
           <>
-            <div className={styles.control}>
-              <Icon name="search" />
-              <input
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Buscar cliente por nombre o teléfono…"
-                aria-label="Cliente"
-                autoComplete="off"
-              />
-            </div>
+                        <SearchBox
+              value={text}
+              onChange={setText}
+              placeholder="Buscar cliente por nombre o teléfono…"
+              label="Cliente"
+              height="52px"
+              fill
+            />
             {matches.length > 0 && (
               <ul className={styles.list}>
                 {matches.map((c) => (

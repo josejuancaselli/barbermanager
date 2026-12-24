@@ -2,3 +2,4 @@
 - generar paginas para cada barbero
 - en la pagina de cada barbero generar acceso solo al dia de hoy, los ingresos generados y la posibildiad de cobrar otros productos (shampo, cafe, etc)
 -armar un tutorial para cada pagina, que se puede activar en configuracion o desactivar
+- agregar en servicios un grafico de barras horizontal, donde el eje horizontal sea tipo de servicios y el vertical cantidad. Luego uno de torta pero por ingreso de servicios. Por ultimo uno de promedio  de cuantos ingresos divido cuantos servicios se vendueron de cada servicio

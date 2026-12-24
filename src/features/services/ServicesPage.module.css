@@ -1,3 +1,15 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -21,8 +33,9 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--panel);
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
   color: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 .top h1 {
@@ -35,95 +48,110 @@
   color: var(--muted);
 }
 
-.mobilePills,
-.mobileAdd {
-  display: none;
-}
 
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.searchWrap {
-  flex: 1 1 260px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 14px;
-  background: var(--surface);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  color: var(--muted);
-}
-
-.searchWrap:focus-within {
-  border-color: var(--accent);
-}
-
-.search {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-}
-
-.count {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
+/* Bento */
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
   gap: 24px;
   align-items: start;
 }
 
-.list {
+.side {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 24px;
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+  padding: 20px;
   background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
 }
 
-.row {
+.panel:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.panelHead {
   display: flex;
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 76px;
-  padding: 10px 16px;
-  border: 0;
-  border-top: 1px solid var(--card-border);
-  background: none;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 136px;
+  padding: 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    border-color 0.2s,
+    opacity 0.2s;
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
 }
 
-.row:first-child {
-  border-top: 0;
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-soft);
+  box-shadow: var(--shadow-2);
 }
 
-.row:hover {
-  background: var(--bg);
+.card:active {
+  transform: translateY(0) scale(0.99);
 }
 
-.row.sel {
-  background: var(--panel);
+.card.sel {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+.card.dim {
+  opacity: 0.3;
+  transform: scale(0.98);
+}
+
+.card.dim:hover {
+  opacity: 0.75;
 }
 
 .ico {
@@ -131,71 +159,135 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--panel);
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
   color: var(--accent);
+  transition:
+    transform 0.2s var(--ease),
+    background 0.2s,
+    color 0.2s;
 }
 
-.row.sel .ico {
-  background: var(--surface);
+.card:hover .ico {
+  transform: scale(1.08) rotate(-6deg);
 }
 
-.main {
-  flex: 1;
-  min-width: 0;
+.card.sel .ico {
+  background: var(--accent);
+  color: #fff;
+}
+
+.txt {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
 }
 
 .name {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .meta {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.meta b {
+  font-family: var(--font-head);
+  font-size: 1.125rem;
+}
+
+.dur {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.8125rem;
 }
 
-.meta :first-child {
-  flex: none;
-  margin-top: 3px;
-}
-
-.pill {
-  flex: none;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #ddf5e3;
-  color: #14532d;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.off {
-  background: var(--accent-soft);
+/* Celda "Nuevo servicio" dentro de la grilla */
+.add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 136px;
+  padding: 16px;
+  border: 2px dashed var(--panel-line);
+  border-radius: var(--radius);
+  background: var(--panel);
   color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+.addIco {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-accent);
+  transition: transform 0.2s var(--ease);
+}
+
+.add:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: var(--shadow-2);
+}
+
+.add:hover .addIco {
+  transform: rotate(90deg) scale(1.08);
+}
+
+.empty,
+.hint {
+  margin: 0;
+  padding: 16px 0 0;
+  text-align: center;
+  color: var(--muted);
 }
 
 .empty {
-  margin: 0;
   padding: 32px;
-  text-align: center;
-  color: var(--muted);
 }
 
 .placeholder {
-  margin: 0;
-  padding: 48px 24px;
-  background: var(--surface);
-  border: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 24px;
+  border: 2px dashed var(--panel-line);
   border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--accent);
   text-align: center;
+  animation: rise 0.45s var(--ease) 0.08s backwards;
+}
+
+.placeholder p {
+  margin: 0;
   color: var(--muted);
 }
 
@@ -234,9 +326,7 @@
 }
 
 @media (max-width: 599px) {
-  .sub,
-  .desktopAdd,
-  .desktopSelect {
+  .sub {
     display: none;
   }
 
@@ -253,66 +343,53 @@
     font-size: 26px;
   }
 
-  .bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .searchWrap {
-    flex: none;
+  .searchWrap,
+  .searchWrap:focus-within {
     width: 100%;
-    height: 44px;
   }
 
-  .mobilePills {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+  .search {
+    font-size: 16px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
     gap: 8px;
   }
 
-  .pillFilter {
-    display: inline-flex;
+  .card {
+    flex-direction: row;
     align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 14px;
-    border: 1px solid var(--card-border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--muted);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
+    gap: 14px;
+    min-height: 72px;
+    padding: 10px 14px;
   }
 
-  .pillFilterActive {
+  .add {
+    flex-direction: row;
+    min-height: 46px;
+    padding: 0 16px;
+    border-style: solid;
+    border-width: 1px;
     border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-weight: 600;
-  }
-
-  .pillFilterActive::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
     background: var(--accent);
+    color: #fff;
+    box-shadow: var(--shadow-accent);
   }
 
-  .mobileAdd {
-    display: block;
-    margin-top: 16px;
+  .add:hover {
+    background: var(--accent);
+    filter: brightness(1.07);
   }
 
-  .mobileAdd > button {
-    width: 100%;
-    justify-content: center;
-    height: 46px;
+  .addIco {
+    width: 24px;
+    height: 24px;
+    background: none;
+    box-shadow: none;
   }
 }

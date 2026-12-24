@@ -18,7 +18,7 @@ export async function listServices(businessId) {
 }
 
 export const createService = (businessId, data) =>
-  addDoc(col(businessId), { ...data, active: true, createdAt: serverTimestamp() })
+  addDoc(col(businessId), { ...data, createdAt: serverTimestamp() })
 
 export const updateService = (businessId, id, data) => updateDoc(ref(businessId, id), data)
 

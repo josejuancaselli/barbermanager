@@ -1,16 +1,37 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .section {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 32px;
+  min-width: 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) 0.12s backwards;
+}
+
+.section:hover {
+  box-shadow: var(--shadow-2);
 }
 
 .head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .head h2 {
@@ -18,8 +39,17 @@
   font-size: 1.25rem;
 }
 
-.head p {
-  margin: 4px 0 0;
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.sub {
+  margin: -4px 0 4px;
   color: var(--muted);
   font-size: 0.875rem;
 }
@@ -27,32 +57,33 @@
 .list {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--card-shadow);
+  gap: 4px;
 }
 
 .row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--line);
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  transition: background 0.15s;
 }
 
-.row:first-child {
-  border-top: 0;
+.row:hover,
+.row:focus-within {
+  background: var(--panel);
 }
 
 .main {
   display: flex;
-  flex: 1 1 160px;
+  flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
+}
+
+.main strong {
+  overflow-wrap: anywhere;
 }
 
 .main span {
@@ -60,31 +91,133 @@
   font-size: 0.875rem;
 }
 
-.pill {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #ddf5e3;
-  color: #14532d;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.pill.off {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-
 .rowActions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.row:hover .rowActions,
+.row:focus-within .rowActions {
+  opacity: 1;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent-ink);
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--ease),
+    border-color 0.15s;
+}
+
+.circle:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.circleDanger {
+  border-color: #f0c4c7;
+  color: var(--danger);
+}
+
+.circleDanger:hover {
+  border-color: var(--danger);
+}
+
+/* Fila punteada "Nuevo artículo" al final de la lista */
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 2px dashed var(--panel-line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s var(--ease);
+}
+
+.add:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: var(--shadow-1);
+}
+
+.add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.addIco {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  transition: transform 0.2s var(--ease);
+}
+
+.add:hover:not(:disabled) .addIco {
+  transform: rotate(90deg);
 }
 
 .empty {
   margin: 0;
-  padding: 28px;
+  padding: 20px;
   text-align: center;
   color: var(--muted);
+}
+
+/* Pantallas táctiles y celular: los botones de cada fila siempre visibles */
+@media (hover: none), (max-width: 899px) {
+  .rowActions {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 599px) {
+  .section {
+    padding: 14px;
+  }
+
+  .add {
+    min-height: 46px;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--shadow-accent);
+  }
+
+  .add:hover:not(:disabled) {
+    background: var(--accent);
+    filter: brightness(1.07);
+  }
+
+  .addIco {
+    background: none;
+  }
 }
 
 .form {

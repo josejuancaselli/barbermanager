@@ -7,6 +7,11 @@
   --line: #e6e5ef;
   --card-border: #ecebf5;
   --card-shadow: 0 1px 4px rgba(27, 26, 46, 0.04);
+  --shadow-1: 0 1px 2px rgba(27, 26, 46, 0.05), 0 4px 12px rgba(27, 26, 46, 0.05);
+  --shadow-2: 0 2px 4px rgba(27, 26, 46, 0.06), 0 12px 28px rgba(91, 75, 219, 0.16);
+  --shadow-accent: 0 6px 14px rgba(91, 75, 219, 0.28);
+  --ring: 0 0 0 4px #dedafb;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --panel: #f4f2fe;
   --panel-line: #dcd7f7;
   --ink: #1b1a2e;

@@ -36,7 +36,7 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
 
     useEffect(() => {
         listServices(business.id).then((s) => {
-            const list = s.filter((x) => x.active !== false)
+                        const list = s
             setServices(list)
             if (list[0]) {
                 setServiceId(list[0].id)
