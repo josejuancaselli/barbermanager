@@ -4,6 +4,8 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
+import { birthdaysOn } from '../clients/birthdays'
+import { useClients } from '../clients/ClientsContext'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
 import { chargeAppointment, deleteAppointmentWithCharge } from '../cash/api'
 import ChargeForm from '../cash/components/ChargeForm'
@@ -28,6 +30,7 @@ const defaultStart = (date, { open, close }) => {
 
 export default function AgendaPage() {
   const { business } = useBusiness()
+  const { clients } = useClients()
   const [date, setDate] = useState(() => toDateStr(new Date()))
   const [view, setView] = useState('day')
   const [barber, setBarber] = useState('all') // filtro de escritorio
@@ -95,6 +98,8 @@ export default function AgendaPage() {
   const tab = tabs.find((t) => t.id === mobileBarber) ?? tabs[0]
   const current = tab ? tab.id : barber
 
+  const dayBirthdays = week ? [] : birthdaysOn(clients, date)
+
   const visible = items.filter((i) => current === 'all' || (i.barberId ?? 'none') === current)
 
   let columns = [{ id: null }]
@@ -150,7 +155,17 @@ export default function AgendaPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Agenda</h1>
+            <div className={styles.top}>
+        <h1 className={styles.title}>Agenda</h1>
+        {dayBirthdays.length > 0 && (
+          <div className={styles.bday} title={dayBirthdays.map((c) => c.name).join(', ')}>
+            <Icon name="gift" size={16} />
+            <span>
+              {date === today ? 'Cumpleaños hoy' : 'Cumpleaños'}: {dayBirthdays.map((c) => c.name).join(', ')}
+            </span>
+          </div>
+        )}
+      </div>
 
       <div className={styles.bar}>
         <div className={styles.left}>
@@ -234,11 +249,14 @@ export default function AgendaPage() {
         </div>
       </div>
 
+
+
       {week ? (
         <WeekGrid
           start={from}
           items={visible}
           barbers={barbers}
+          clients={clients}
           loading={loading}
           onDay={(d) => {
             setDate(d)

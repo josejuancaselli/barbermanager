@@ -26,6 +26,7 @@ const PATHS = {
   calendarPlus: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5',
   userPlus: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6',
   chevronDown: 'm5 9 7 7 7-7',
+    gift: 'M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7S10.5 3.5 8.5 4.2 9 7 12 7zM12 7s1.5-3.5 3.5-2.8S15 7 12 7z',
 }
 
 export default function Icon({ name, size = 20 }) {

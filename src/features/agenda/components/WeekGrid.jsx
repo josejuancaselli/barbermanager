@@ -1,10 +1,12 @@
+import Icon from '../../../components/ui/Icon'
+import { birthdaysOn } from '../../clients/birthdays'
 import { STATUS_LABEL, normalizeStatus } from '../status'
 import { addDays, dayNum, dayShort, fmtTime, toDateStr } from '../time'
 import styles from './WeekGrid.module.css'
 
 const MAX = 4
 
-export default function WeekGrid({ start, items, barbers, loading, onDay, onSelect }) {
+export default function WeekGrid({ start, items, barbers, clients = [], loading, onDay, onSelect }) {
   const today = toDateStr(new Date())
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const colorOf = (id) => barbers.find((b) => b.id === id)?.color
@@ -13,6 +15,7 @@ export default function WeekGrid({ start, items, barbers, loading, onDay, onSele
     <div className={`${styles.week} ${loading ? styles.loading : ''}`}>
       {days.map((d) => {
         const list = items.filter((i) => i.date === d)
+        const bdays = birthdaysOn(clients, d)
         return (
           <div key={d} className={`${styles.day} ${d === today ? styles.today : ''}`}>
             <button className={styles.head} onClick={() => onDay(d)}>
@@ -22,6 +25,13 @@ export default function WeekGrid({ start, items, barbers, loading, onDay, onSele
                 {list.length ? `${list.length} turno${list.length > 1 ? 's' : ''}` : 'Sin turnos'}
               </small>
             </button>
+
+            {bdays.length > 0 && (
+              <div className={styles.bday} title={bdays.map((c) => c.name).join(', ')}>
+                <Icon name="gift" size={14} />
+                <span>{bdays.length === 1 ? bdays[0].name : `${bdays.length} cumpleaños`}</span>
+              </div>
+            )}
 
             {list.slice(0, MAX).map((a) => {
               const status = normalizeStatus(a.status)

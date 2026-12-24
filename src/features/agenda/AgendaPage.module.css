@@ -148,7 +148,43 @@
   filter: brightness(0.94);
 }
 
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bday {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #f4b6d2;
+  border-radius: 999px;
+  background: #fdeaf3;
+  color: #9d174d;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.bday svg {
+  flex: none;
+}
+
+.bday span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
 @media (max-width: 720px) {
+
+  
   .page {
     padding-bottom: 72px;
   }
@@ -252,4 +288,12 @@
   .soft {
     display: none;
   }
+  .top {
+    display: contents;
+  }
+
+  .bday {
+    align-self: flex-end;
+  }
+  
 }

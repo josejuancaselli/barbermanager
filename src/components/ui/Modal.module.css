@@ -79,6 +79,24 @@
     max-height: 92%;
     border-radius: 20px 20px 0 0;
   }
+    .wide {
+    padding: 20px;
+  }
+
+  .wide .head {
+    gap: 14px;
+    margin: 0 -20px 17px;
+    padding: 0 20px 15px;
+  }
+
+  .wide .head > svg {
+    width: 31px;
+    height: 31px;
+  }
+
+  .wide .title {
+    font-size: 20px;
+  }
 }
 
 .close {

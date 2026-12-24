@@ -23,6 +23,7 @@ import { listExpenseCategories } from '../expenses/api'
 import { listProducts } from '../products/api'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
 import { formatMoney } from '../../utils/format'
+import BirthdayCard from './components/BirthdayCard'
 import StaleCard from './components/StaleCard'
 import TurnoCard from './components/TurnoCard'
 import styles from './DashboardPage.module.css'
@@ -413,6 +414,9 @@ export default function DashboardPage() {
               </>
             )}
           </section>
+          
+          <BirthdayCard bookedToday={new Set(items.map((i) => i.clientId))} />
+
         </aside>
       </div>
 

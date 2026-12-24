@@ -1,0 +1,87 @@
+.card {
+    min-width: 0;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+}
+
+.head {
+    margin-bottom: 12px;
+}
+
+.head h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+}
+
+.head p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.list li > svg {
+    flex: none;
+    color: var(--accent);
+}
+
+.today {
+    border-color: var(--accent) !important;
+    background: var(--accent-soft) !important;
+}
+
+.who {
+    flex: 1;
+    min-width: 0;
+}
+
+.who strong,
+.who small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.who small {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.list b {
+    flex: none;
+    color: var(--accent-ink);
+    font-size: 0.8125rem;
+    text-transform: capitalize;
+}
+
+.empty {
+    margin: 0;
+    padding: 18px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}

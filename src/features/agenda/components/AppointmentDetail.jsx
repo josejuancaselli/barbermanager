@@ -93,7 +93,7 @@ export default function AppointmentDetail({ appointment: a, color, onEdit, onDel
         <div className={styles.confirm}>
           <p>
             ¿Eliminar este turno? No se puede deshacer.
-                        {status === 'completed' && (a.paidAmount || 0) > 0 &&
+            {status === 'completed' && (a.paidAmount || 0) > 0 &&
               ` También se elimina su cobro de ${formatMoney(a.paidAmount)} de la caja.`}
           </p>
           <div className={styles.confirmActions}>
@@ -107,26 +107,32 @@ export default function AppointmentDetail({ appointment: a, color, onEdit, onDel
         </div>
       ) : (
         <div className={styles.actions}>
-          <Button onClick={onEdit} disabled={busy}>
-            <Icon name="pencil" size={16} />
-            Editar
-          </Button>
-          <Button danger onClick={() => setConfirmDelete(true)} disabled={busy}>
-            <Icon name="trash" size={16} />
-            Eliminar
-          </Button>
           {canStart && (
-            <Button primary onClick={() => run(onStart)} disabled={busy}>
+            <Button primary className={styles.main} onClick={() => run(onStart)} disabled={busy}>
               <Icon name="bolt" size={16} />
               Iniciar
             </Button>
           )}
           {canCharge && (
-            <Button primary onClick={onCharge} disabled={busy}>
+            <Button primary className={styles.main} onClick={onCharge} disabled={busy}>
               <Icon name="dollar" size={16} />
               Cobrar
             </Button>
           )}
+          <div className={styles.round}>
+            <button type="button" className={styles.circle} onClick={onEdit} disabled={busy} aria-label="Editar">
+              <Icon name="pencil" size={20} />
+            </button>
+            <button
+              type="button"
+              className={`${styles.circle} ${styles.circleDanger}`}
+              onClick={() => setConfirmDelete(true)}
+              disabled={busy}
+              aria-label="Eliminar"
+            >
+              <Icon name="trash" size={20} />
+            </button>
+          </div>
         </div>
       )}
     </div>

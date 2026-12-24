@@ -135,8 +135,46 @@
 
 .actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 8px;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
     padding-top: 16px;
     border-top: 1px solid var(--card-border);
+}
+
+.main {
+    width: 100%;
+}
+
+.round {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+}
+
+.circle {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--accent-ink);
+    cursor: pointer;
+}
+
+.circle:hover {
+    background: var(--panel);
+}
+
+.circle:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.circleDanger {
+    border-color: #f0c4c7;
+    color: var(--danger);
 }
