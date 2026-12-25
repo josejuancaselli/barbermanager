@@ -86,3 +86,41 @@
   color: var(--muted);
   font-size: 0.74rem;
 }
+
+/* Ingresos por tipo (Caja) */
+.types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+.types > div {
+  min-width: 0;
+}
+
+.typeLabel {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.typeTotal {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+}
+
+.typeSub {
+  display: block;
+  margin: 2px 0 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .types {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}

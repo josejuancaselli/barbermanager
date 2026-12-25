@@ -1,4 +1,5 @@
 import { formatMoney } from '../../utils/format'
+import { RankBars } from './StatsCharts'
 import chart from './StatsCharts.module.css'
 import styles from './StatsExtra.module.css'
 
@@ -62,5 +63,27 @@ export function Facts({ rows }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+// Ingresos divididos por tipo (turnos y otros): cada columna muestra su total, cuántos cobros y el detalle por concepto.
+export function IncomeTypes({ parts }) {
+  return (
+    <div className={styles.types}>
+      {parts.map((p) => (
+        <div key={p.label}>
+          <p className={styles.typeLabel}>{p.label}</p>
+          <strong className={styles.typeTotal}>{formatMoney(p.amount)}</strong>
+          <small className={styles.typeSub}>
+            {p.count} {p.count === 1 ? 'cobro' : 'cobros'}
+          </small>
+          {p.rows.length > 0 ? (
+            <RankBars rows={p.rows} color={p.color} sub={(r) => `${r.count}×`} />
+          ) : (
+            <p className={styles.note}>Sin ingresos de este tipo.</p>
+          )}
+        </div>
+      ))}
+    </div>
   )
 }

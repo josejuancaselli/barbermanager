@@ -14,7 +14,43 @@ const endMs = (s) => {
 }
 const sum = (list) => list.reduce((t, m) => t + (m.amount || 0), 0)
 
-// Datos extra de Estadísticas: KPIs, servicios vs otros, cancelaciones, horas flojas y clientes.
+// Agrupa ingresos por concepto: monto y cantidad, de mayor a menor.
+function byConcept(list) {
+  const map = new Map()
+  list.forEach((m) => {
+    const name = m.category || 'Sin concepto'
+    const row = map.get(name) ?? { name, amount: 0, count: 0 }
+    row.amount += m.amount || 0
+    row.count += 1
+    map.set(name, row)
+  })
+  return [...map.values()].sort((a, b) => b.amount - a.amount || b.count - a.count)
+}
+
+// Franjas de edad: de 15 a 20, de 21 a 25 y de a 5 años hasta 65, más "Hasta 14" y "Más de 65".
+const AGE_BANDS = [
+  { label: 'Hasta 14', max: 14 },
+  { label: '15 a 20', max: 20 },
+  { label: '21 a 25', max: 25 },
+  { label: '26 a 30', max: 30 },
+  { label: '31 a 35', max: 35 },
+  { label: '36 a 40', max: 40 },
+  { label: '41 a 45', max: 45 },
+  { label: '46 a 50', max: 50 },
+  { label: '51 a 55', max: 55 },
+  { label: '56 a 60', max: 60 },
+  { label: '61 a 65', max: 65 },
+  { label: 'Más de 65', max: Infinity },
+]
+
+// Edad cumplida a la fecha `date` (YYYY-MM-DD) según la fecha de nacimiento (YYYY-MM-DD).
+function ageAt(birth, date) {
+  const [by, bm, bd] = birth.split('-').map(Number)
+  const [y, m, d] = date.split('-').map(Number)
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0)
+}
+
+// Datos extra de Estadísticas: KPIs, ingresos por tipo, cancelaciones, horas flojas y clientes.
 // `base` es el resultado de computeStats (se reutilizan barberRows, heat, income y expense).
 export function computeExtra({ movements, appointments, clients, barbers, hours, from, to, base }) {
   const moves = movements.filter((m) => m.date >= from && m.date <= to)
@@ -26,7 +62,8 @@ export function computeExtra({ movements, appointments, clients, barbers, hours,
 
   // KPIs
   const serviceIncome = sum(incomes.filter((m) => m.source === 'appointment'))
-  const otherIncome = base.income - serviceIncome
+  const serviceMoves = incomes.filter((m) => m.source === 'appointment')
+  const otherMoves = incomes.filter((m) => m.source !== 'appointment')
   const ticket = base.serviceCount ? Math.round(serviceIncome / base.serviceCount) : 0
   const cancelBase = cancelled.length + done.length
   const cancelRate = cancelBase ? Math.round((cancelled.length / cancelBase) * 100) : null
@@ -89,6 +126,24 @@ export function computeExtra({ movements, appointments, clients, barbers, hours,
     return t >= t0 && t < t1
   }).length
   const returning = [...visits.values()].filter((n) => n >= 2).length
+
+  // Edades de los clientes atendidos en el período (a la fecha de fin del período)
+  const byId = new Map(clients.map((c) => [c.id, c]))
+  const ageCounts = AGE_BANDS.map((b) => ({ name: b.label, count: 0 }))
+  let withoutBirth = 0
+  visits.forEach((_n, id) => {
+    const birth = byId.get(id)?.birthDate
+    const age = birth ? ageAt(birth, to) : null
+    if (age === null || age < 0 || age > 120) {
+      withoutBirth += 1
+      return
+    }
+    ageCounts[AGE_BANDS.findIndex((b) => age <= b.max)].count += 1
+  })
+  // Se recortan las franjas vacías de los extremos.
+  const first = ageCounts.findIndex((r) => r.count > 0)
+  const last = ageCounts.length - 1 - [...ageCounts].reverse().findIndex((r) => r.count > 0)
+  const ages = first === -1 ? [] : ageCounts.slice(first, last + 1)
   const visitCount = [...visits.values()].reduce((t, n) => t + n, 0)
 
   return {
@@ -98,7 +153,10 @@ export function computeExtra({ movements, appointments, clients, barbers, hours,
     cancelRate,
     occupancy,
     net: base.income - base.expense,
-    split: { services: serviceIncome, other: otherIncome },
+    incomeTypes: {
+      services: { amount: serviceIncome, count: serviceMoves.length, rows: byConcept(serviceMoves).slice(0, 8) },
+      other: { amount: sum(otherMoves), count: otherMoves.length, rows: byConcept(otherMoves).slice(0, 8) },
+    },
     cancelBarbers,
     cancelDays,
     quiet: {
@@ -113,6 +171,8 @@ export function computeExtra({ movements, appointments, clients, barbers, hours,
       returningPct: served ? Math.round((returning / served) * 100) : 0,
       perClient: served ? visitCount / served : 0,
       withoutClient: done.filter((a) => !a.clientId).length,
+      ages,
+      withoutBirth,
     },
   }
 }

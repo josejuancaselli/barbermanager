@@ -14,7 +14,7 @@ import { useClients } from '../clients/ClientsContext'
 import { DEFAULT_HOURS, getHours } from '../settings/api'
 import { CrossRows, Donut, Heatmap, Radar, RankBars, TimeBars } from './StatsCharts'
 import { computeExtra } from './extra'
-import { CountBars, Facts, SplitBar } from './StatsExtra'
+import { CountBars, Facts, IncomeTypes, SplitBar } from './StatsExtra'
 import extra from './StatsExtra.module.css'
 import { computeStats, movementsCsv, peakText } from './stats'
 import styles from './StatsPage.module.css'
@@ -40,11 +40,13 @@ const INFO = {
     'Compara a los barberos en facturación, ticket, ocupación y cantidad de servicios. Cada eje se mide contra el mejor barbero. Solo cuenta cobros de turnos.',
   cross: 'Cuánto facturó cada barbero y en qué servicios. Los 5 servicios con más ingresos tienen color propio; el resto va en Otros.',
   heat: 'Cuántos turnos completados empezaron en cada día y hora. Cuanto más oscuro, más turnos. El recuadro marca la hora pico.',
-  split: 'Qué parte de los ingresos viene de turnos cobrados y cuál de ventas sueltas cargadas en Otros (productos y varios).',
+  types:
+    'Los ingresos del período separados en turnos cobrados y otros ingresos cargados a mano (productos y varios), con el detalle de cada concepto. Un corte cargado a mano en Caja cuenta como "otros".',
+  ages: 'Edad de los clientes atendidos en el período, calculada a la fecha de fin del período. Solo cuenta clientes con fecha de nacimiento cargada.',
   clients:
     'Entre los clientes atendidos, cuántos se dieron de alta en este período (nuevos) y cuántos ya existían. "Volvieron" son los que tuvieron 2 o más turnos en el período.',
   cancels: 'Turnos cancelados a mano, por barbero y por día de la semana. No incluye los que el sistema cancela solo.',
-  top: 'Los conceptos que más ingresos generaron, de mayor a menor. Incluye artículos vendidos en Otros.',
+  top: 'Los conceptos que más ingresos generaron, de mayor a menor, con la cantidad de ventas y lo que rinde cada una en promedio (ingresos divididos por veces vendido). Incluye artículos vendidos en Otros.',
   expenses: 'En qué conceptos se gastó más plata en el período y qué porcentaje del total de egresos es cada uno.',
 }
 
@@ -69,6 +71,24 @@ function Panel({ title, sub, info, className = '', loading, empty, children }) {
       ) : (
         children
       )}
+    </section>
+  )
+}
+
+// Sección de la pantalla: encabezado con ícono y grilla bento propia.
+function Block({ icon, title, sub, children }) {
+  return (
+    <section className={styles.block}>
+      <header className={styles.blockHead}>
+        <span className={styles.blockIcon}>
+          <Icon name={icon} size={20} />
+        </span>
+        <div>
+          <h2>{title}</h2>
+          <p>{sub}</p>
+        </div>
+      </header>
+      <div className={styles.grid}>{children}</div>
     </section>
   )
 }
@@ -103,7 +123,7 @@ export default function StatsPage() {
         setBarbers(list)
         setHours(businessHours)
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [business.id])
 
   // Solo se descargan las fechas del período que todavía no se leyeron en esta visita
@@ -207,29 +227,29 @@ export default function StatsPage() {
 
   const kpis = more
     ? [
-        {
-          label: 'Facturación total',
-          info: INFO.income,
-          value: formatMoney(data.income),
-          sub: `${data.serviceCount} ${data.serviceCount === 1 ? 'servicio cobrado' : 'servicios cobrados'}`,
-        },
-        {
-          label: 'Saldo neto',
-          info: INFO.net,
-          value: `${more.net < 0 ? '−' : '+'}${formatMoney(Math.abs(more.net))}`,
-          sub: `Egresos ${formatMoney(data.expense)}`,
-          tone: more.net < 0 ? styles.neg : styles.pos,
-        },
-        { label: 'Ticket promedio', info: INFO.ticket, value: formatMoney(more.ticket), sub: 'Por servicio cobrado' },
-        { label: 'Turnos completados', info: INFO.completed, value: String(more.completed), sub: 'En el período' },
-        {
-          label: 'Tasa de cancelación',
-          info: INFO.cancelRate,
-          value: more.cancelRate === null ? '—' : `${more.cancelRate}%`,
-          sub: `${more.cancelled} ${more.cancelled === 1 ? 'turno cancelado' : 'turnos cancelados'}`,
-        },
-        { label: 'Ocupación', info: INFO.occupancy, value: `${Math.round(more.occupancy * 100)}%`, sub: 'Del horario laboral' },
-      ]
+      {
+        label: 'Facturación total',
+        info: INFO.income,
+        value: formatMoney(data.income),
+        sub: `${data.serviceCount} ${data.serviceCount === 1 ? 'servicio cobrado' : 'servicios cobrados'}`,
+      },
+      {
+        label: 'Saldo neto',
+        info: INFO.net,
+        value: `${more.net < 0 ? '−' : '+'}${formatMoney(Math.abs(more.net))}`,
+        sub: `Egresos ${formatMoney(data.expense)}`,
+        tone: more.net < 0 ? styles.neg : styles.pos,
+      },
+      { label: 'Ticket promedio', info: INFO.ticket, value: formatMoney(more.ticket), sub: 'Por servicio cobrado' },
+      { label: 'Turnos completados', info: INFO.completed, value: String(more.completed), sub: 'En el período' },
+      {
+        label: 'Tasa de cancelación',
+        info: INFO.cancelRate,
+        value: more.cancelRate === null ? '—' : `${more.cancelRate}%`,
+        sub: `${more.cancelled} ${more.cancelled === 1 ? 'turno cancelado' : 'turnos cancelados'}`,
+      },
+      { label: 'Ocupación', info: INFO.occupancy, value: `${Math.round(more.occupancy * 100)}%`, sub: 'Del horario laboral' },
+    ]
     : []
 
   return (
@@ -305,7 +325,7 @@ export default function StatsPage() {
         ))}
       </section>
 
-      <div className={styles.grid}>
+      <Block icon="dollar" title="Caja" sub="Ingresos, egresos y medios de pago">
         <Panel
           title={`Ingresos vs egresos por ${data ? { day: 'día', week: 'semana', month: 'mes' }[data.unit] : 'día'}`}
           info={INFO.time}
@@ -327,66 +347,42 @@ export default function StatsPage() {
           {data && <Donut items={data.methods} total={data.income} />}
         </Panel>
 
-        {hasBarbers && (
-          <>
-            <Panel title="Rendimiento por barbero" sub="Cobros de turnos" info={INFO.radar} className={`${styles.s5} ${styles.tall}`}>
-              <Radar rows={data.barberRows} />
-            </Panel>
-            <Panel
-              title="Cruce servicio × barbero"
-              sub="Ingresos por servicio de cada barbero"
-              info={INFO.cross}
-              className={styles.s7}
-            >
-              <CrossRows rows={data.crossRows} legend={data.svcLegend} />
-            </Panel>
-          </>
-        )}
-        {heatPanel}
-
         <Panel
-          title="Servicios vs otros ingresos"
-          sub="De dónde viene la plata"
-          info={INFO.split}
-          className={`${styles.s8} ${styles.tint}`}
+          title="Ingresos por tipo"
+          sub="Cuánto entró por turnos y cuánto por otros, con su detalle"
+          info={INFO.types}
+          className={`${styles.s7} ${styles.tint}`}
           loading={wait}
           empty={data && data.income === 0 ? 'No hay ingresos en este período.' : ''}
         >
           {more && (
-            <SplitBar
-              money
+            <IncomeTypes
               parts={[
-                { label: 'Turnos', value: more.split.services, color: '#257de0' },
-                { label: 'Otros (productos y varios)', value: more.split.other, color: '#f47230' },
+                { label: 'Turnos', color: '#257de0', ...more.incomeTypes.services },
+                { label: 'Otros (productos y varios)', color: '#f47230', ...more.incomeTypes.other },
               ]}
             />
           )}
         </Panel>
 
         <Panel
-          title="Cancelaciones"
-          sub="Cancelaciones manuales de turnos"
-          info={INFO.cancels}
-          className={`${styles.s4} ${styles.tall}`}
+          title="Egresos por concepto"
+          sub="En qué se va la plata"
+          info={INFO.expenses}
+          className={styles.s5}
           loading={wait}
-          empty={more && more.cancelled === 0 ? 'No hubo cancelaciones en este período.' : ''}
+          empty={data && data.expenseRows.length === 0 ? 'No hay egresos en este período.' : ''}
         >
-          {more && (
-            <>
-              <p className={extra.sectionLabel}>Por barbero</p>
-              <CountBars rows={more.cancelBarbers} color="#f2a600" />
-              <div className={extra.gap} />
-              <p className={extra.sectionLabel}>Por día de la semana</p>
-              <CountBars rows={more.cancelDays} color="#f2a600" />
-            </>
-          )}
+          {data && <RankBars rows={data.expenseRows} color="#c8323a" sub={(r) => `${r.pct}%`} />}
         </Panel>
+      </Block>
 
+      <Block icon="users" title="Clientes" sub="Quiénes vienen y cuántos vuelven">
         <Panel
           title="Clientes nuevos y existentes"
           sub="Clientes atendidos en el período"
           info={INFO.clients}
-          className={styles.s8}
+          className={styles.s7}
           loading={wait || clientsLoading}
           empty={more && more.clients.served === 0 && more.clients.registered === 0 ? 'No hay clientes en este período.' : ''}
         >
@@ -420,10 +416,36 @@ export default function StatsPage() {
         </Panel>
 
         <Panel
+          title="Edades"
+          sub="Clientes atendidos, por franja de edad"
+          info={INFO.ages}
+          className={`${styles.s5} ${styles.tint}`}
+          loading={wait || clientsLoading}
+          empty={more && more.clients.ages.length === 0 ? 'Ningún cliente atendido tiene fecha de nacimiento cargada.' : ''}
+        >
+          {more && (
+            <>
+              <CountBars rows={more.clients.ages} color="#00b894" />
+              {more.clients.withoutBirth > 0 && (
+                <p className={extra.note}>
+                  {more.clients.withoutBirth}{' '}
+                  {more.clients.withoutBirth === 1 ? 'cliente sin fecha de nacimiento no se incluye' : 'clientes sin fecha de nacimiento no se incluyen'}.
+                </p>
+              )}
+            </>
+          )}
+        </Panel>
+
+      </Block>
+
+
+
+      <Block icon="scissors" title="Servicios" sub="Qué se vende más">
+        <Panel
           title="Top servicios"
           sub="Por ingresos (incluye artículos de Otros)"
           info={INFO.top}
-          className={styles.s7}
+          className={styles.s12}
           loading={wait}
           empty={data && data.topServices.length === 0 ? 'No hay ingresos en este período.' : ''}
         >
@@ -432,22 +454,54 @@ export default function StatsPage() {
               rows={data.topServices}
               color="#5b4bdb"
               ranked
-              sub={(r) => `${r.count} ${r.count === 1 ? 'venta' : 'ventas'}`}
+              sub={(r) =>
+                `${r.count} ${r.count === 1 ? 'venta' : 'ventas'} · ${formatMoney(Math.round(r.amount / r.count))} c/u`
+              }
             />
           )}
         </Panel>
+      </Block>
+
+      <Block icon="list" title="Miscelánea" sub="Datos cruzados: barberos, servicios, días y horarios">
+        {hasBarbers && (
+          <>
+            <Panel title="Rendimiento por barbero" sub="Cobros de turnos" info={INFO.radar} className={`${styles.s5} ${styles.tall}`}>
+              <Radar rows={data.barberRows} />
+            </Panel>
+            <Panel
+              title="Cruce servicio × barbero"
+              sub="Ingresos por servicio de cada barbero"
+              info={INFO.cross}
+              className={styles.s7}
+            >
+              <CrossRows rows={data.crossRows} legend={data.svcLegend} />
+            </Panel>
+          </>
+        )}
+        {heatPanel}
 
         <Panel
-          title="Egresos por concepto"
-          sub="En qué se va la plata"
-          info={INFO.expenses}
-          className={styles.s5}
+          title="Cancelaciones"
+          sub="Cancelaciones manuales de turnos"
+          info={INFO.cancels}
+          className={styles.s12}
           loading={wait}
-          empty={data && data.expenseRows.length === 0 ? 'No hay egresos en este período.' : ''}
+          empty={more && more.cancelled === 0 ? 'No hubo cancelaciones en este período.' : ''}
         >
-          {data && <RankBars rows={data.expenseRows} color="#c8323a" sub={(r) => `${r.pct}%`} />}
+          {more && (
+            <div className={styles.twoCols}>
+              <div>
+                <p className={extra.sectionLabel}>Por barbero</p>
+                <CountBars rows={more.cancelBarbers} color="#f2a600" />
+              </div>
+              <div>
+                <p className={extra.sectionLabel}>Por día de la semana</p>
+                <CountBars rows={more.cancelDays} color="#f2a600" />
+              </div>
+            </div>
+          )}
         </Panel>
-      </div>
+      </Block>
     </div>
   )
 }
