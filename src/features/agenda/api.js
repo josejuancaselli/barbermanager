@@ -79,17 +79,20 @@ export const updateAppointment = (businessId, id, data) =>
     const snap = await tx.get(ref(businessId, id))
     const old = snap.exists() ? snap.data() : null
     const next = old ? { ...old, ...data } : null
-    const done = old && normalizeStatus(old.status) === 'completed' && old.clientId
+    const done = old && normalizeStatus(old.status) === 'completed'
     const oldV = done ? visitOf(old) : null
     const newV = done ? visitOf(next) : null
     const changed =
       done &&
-      ((next.clientId ?? null) !== old.clientId || JSON.stringify(oldV) !== JSON.stringify(newV))
+      ((next.clientId ?? null) !== (old.clientId ?? null) || JSON.stringify(oldV) !== JSON.stringify(newV))
     let from = null
     let to = null
     if (changed) {
       from = await readClientStats(tx, businessId, old.clientId)
-      to = next.clientId === old.clientId ? from : await readClientStats(tx, businessId, next.clientId)
+      to =
+        (next.clientId ?? null) === (old.clientId ?? null)
+          ? from
+          : await readClientStats(tx, businessId, next.clientId)
     }
     tx.update(ref(businessId, id), data)
     if (changed) {
