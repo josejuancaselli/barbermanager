@@ -122,10 +122,10 @@ export default function CashPage() {
 
   // Barberos, servicios y artículos: una sola carga por visita (nombres de barbero y conceptos del alta).
   useEffect(() => {
-    listBarbers(business.id).then(setBarbers).catch(() => {})
-    listServices(business.id).then(setServices).catch(() => {})
-    listProducts(business.id).then(setProducts).catch(() => {})
-    listExpenseCategories(business.id).then(setExpenseCategories).catch(() => {})
+    listBarbers(business.id).then(setBarbers).catch(() => { })
+    listServices(business.id).then(setServices).catch(() => { })
+    listProducts(business.id).then(setProducts).catch(() => { })
+    listExpenseCategories(business.id).then(setExpenseCategories).catch(() => { })
   }, [business.id])
 
   // Solo se descargan las fechas del período que todavía no se leyeron en esta visita.
@@ -212,7 +212,8 @@ export default function CashPage() {
     return list
       .filter((m) => {
         if (typeFilter !== 'all' && m.type !== typeFilter) return false
-        if (methodFilter !== 'all' && m.method !== methodFilter) return false
+        // El medio de pago solo existe en los ingresos: al filtrar por medio se muestran solo ingresos.
+        if (methodFilter !== 'all' && typeFilter !== 'expense' && (m.type !== 'income' || m.method !== methodFilter)) return false
         return true
       })
       .filter(
@@ -457,27 +458,29 @@ export default function CashPage() {
                   </button>
                 ))}
               </div>
-              <Select
-                variant="compact"
-                icon="filter"
-                prefix="Medio: "
-                align="right"
-                label="Medio de pago"
-                value={methodFilter}
-                onChange={(v) => {
-                  setMethodFilter(v)
-                  resetLimit()
-                }}
-                options={METHOD_FILTER}
-                
-              />
+              {typeFilter !== 'expense' && (
+                <Select
+                  variant="compact"
+                  icon="filter"
+                  prefix="Medio: "
+                  align="right"
+                  label="Medio de pago"
+                  value={methodFilter}
+                  onChange={(v) => {
+                    setMethodFilter(v)
+                    resetLimit()
+                  }}
+                  options={METHOD_FILTER}
+                />
+              )}
             </div>
           </div>
 
           <div className={`${styles.row} ${styles.thead}`} aria-hidden="true">
             <span />
-            <span>Concepto / Detalle</span>
+            <span>Concepto</span>
             <span className={styles.headCells}>
+              <span>Cliente</span>
               <span>Barbero</span>
               <span>Fecha</span>
               <span>Medio</span>
@@ -501,18 +504,19 @@ export default function CashPage() {
                   </span>
                   <div className={styles.concept}>
                     <strong>{m.category || 'Sin concepto'}</strong>
-                    {detail && !isMobile && <small>{detail}</small>}
+                    {m.note && !isMobile && <small>{m.note}</small>}
                   </div>
                   <div className={styles.cells}>
                     {isMobile ? (
                       <span>
-                        {[detail, barberOf(m), whenOf(m), METHOD_LABEL[m.method]].filter(Boolean).join(' · ')}
+                        {[detail, barberOf(m), whenOf(m), income && METHOD_LABEL[m.method]].filter(Boolean).join(' · ')}
                       </span>
                     ) : (
                       <>
+                        <span>{(income && m.clientName) || '—'}</span>
                         <span>{barberOf(m) || '—'}</span>
                         <span>{whenOf(m)}</span>
-                        <span>{METHOD_LABEL[m.method] ?? '—'}</span>
+                        <span>{(income && METHOD_LABEL[m.method]) || '—'}</span>
                       </>
                     )}
                   </div>

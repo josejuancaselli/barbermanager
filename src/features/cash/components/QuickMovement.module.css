@@ -74,6 +74,7 @@
 
 .label {
   color: var(--ink);
+    line-height: 22px;
   font-size: 0.875rem;
   font-weight: 600;
 }

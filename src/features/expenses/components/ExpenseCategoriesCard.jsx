@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Button from '../../../components/ui/Button'
+import CardHead from '../../../components/ui/CardHead'
 import Icon from '../../../components/ui/Icon'
 import Modal from '../../../components/ui/Modal'
 import { useBusiness } from '../../../context/BusinessContext'
@@ -103,17 +104,15 @@ export default function ExpenseCategoriesCard() {
 
   return (
     <section className={styles.card}>
-      <div className={styles.head}>
-        <div>
-          <h2>
-            <Icon name="tag" /> Conceptos de egreso
-          </h2>
-          <p>Acá cargás tus gastos, como sueldos, proveedores, alquiler, etc.</p>
-        </div>
+      <CardHead
+        icon="tag"
+        title="Conceptos de egreso"
+        sub="Administrá las categorías de tus gastos (sueldos, proveedores, alquiler, etc.)"
+      >
         <Button primary onClick={() => setEditing({})} disabled={loadError}>
-          <Icon name="plus" size={18} /> Nuevo
+          <Icon name="plus" size={18} /> Nuevo concepto
         </Button>
-      </div>
+      </CardHead>
 
       <div className={styles.list}>
         {loading && <p className={styles.empty}>Cargando...</p>}
@@ -125,17 +124,25 @@ export default function ExpenseCategoriesCard() {
         )}
         {sorted.map((c) => (
           <div className={styles.row} key={c.id}>
-            <strong className={styles.name}>{c.name}</strong>
+            {/* PLACEHOLDER: ícono propio y descripción por concepto (la descripción se muestra si existe, aún no se edita). */}
+            <span className={styles.tile}>
+              <Icon name="tag" size={20} />
+            </span>
+            <div className={styles.text}>
+              <strong className={styles.name}>{c.name}</strong>
+              {c.description && <small>{c.description}</small>}
+            </div>
             <div className={styles.rowActions}>
-              <Button onClick={() => setEditing(c)}>Editar</Button>
+              <Button onClick={() => setEditing(c)}>
+                <Icon name="pencil" size={16} /> Editar
+              </Button>
               <Button
-                danger
                 onClick={() => {
                   setActionError('')
                   setConfirming(c)
                 }}
               >
-                Eliminar
+                <Icon name="trash" size={16} /> Eliminar
               </Button>
             </div>
           </div>

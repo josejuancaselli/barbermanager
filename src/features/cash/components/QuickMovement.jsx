@@ -45,23 +45,23 @@ export default function QuickMovement({
   const options =
     type === 'income'
       ? [
-          ...services
-            .slice()
-            .sort(byName)
-            .map((s) => ({ key: `s:${s.id}`, label: s.name, price: s.price })),
-          ...products
-            .slice()
-            .sort(byName)
-            .map((p) => ({ key: `p:${p.id}`, label: p.name, price: p.price })),
-          { key: 'other', label: 'Otro' },
-        ]
+        ...services
+          .slice()
+          .sort(byName)
+          .map((s) => ({ key: `s:${s.id}`, label: s.name, price: s.price })),
+        ...products
+          .slice()
+          .sort(byName)
+          .map((p) => ({ key: `p:${p.id}`, label: p.name, price: p.price })),
+        { key: 'other', label: 'Otro' },
+      ]
       : [
-          ...expenseCategories
-            .slice()
-            .sort(byName)
-            .map((c) => ({ key: `e:${c.id}`, label: c.name })),
-          { key: 'other', label: 'Otro' },
-        ]
+        ...expenseCategories
+          .slice()
+          .sort(byName)
+          .map((c) => ({ key: `e:${c.id}`, label: c.name })),
+        { key: 'other', label: 'Otro' },
+      ]
 
   const changeType = (t) => {
     setType(t)
@@ -90,7 +90,7 @@ export default function QuickMovement({
         type,
         amount: value,
         category: selected.label,
-        method,
+        method: type === 'income' ? method : '', // los egresos no llevan medio de pago
         note: note.trim(),
         date,
       })
@@ -209,28 +209,30 @@ export default function QuickMovement({
         <p className={styles.hint}>Cargá tus conceptos en Configuración → Conceptos de egreso para verlos acá.</p>
       )}
 
-      <div className={styles.field}>
-        <span className={styles.label}>Medio de pago</span>
-        <div className={styles.methods} role="group" aria-label="Medio de pago">
-          {METHODS.map((m) => (
-            <button
-              type="button"
-              key={m.value}
-              className={method === m.value ? styles.on : ''}
-              aria-pressed={method === m.value}
-              onClick={() => setMethod(m.value)}
-            >
-              {method === m.value && (
-                <i className={styles.checkBadge}>
-                  <Icon name="check" size={12} />
-                </i>
-              )}
-              <Icon name={m.icon} size={26} />
-              {m.label}
-            </button>
-          ))}
+      {type === 'income' && (
+        <div className={styles.field}>
+          <span className={styles.label}>Medio de pago</span>
+          <div className={styles.methods} role="group" aria-label="Medio de pago">
+            {METHODS.map((m) => (
+              <button
+                type="button"
+                key={m.value}
+                className={method === m.value ? styles.on : ''}
+                aria-pressed={method === m.value}
+                onClick={() => setMethod(m.value)}
+              >
+                {method === m.value && (
+                  <i className={styles.checkBadge}>
+                    <Icon name="check" size={12} />
+                  </i>
+                )}
+                <Icon name={m.icon} size={26} />
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {showNote ? (
         <input

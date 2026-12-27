@@ -185,13 +185,13 @@
   align-items: center;
   gap: 10px;
   margin-top: 8px;
-  
+
 }
 
 /* Medio de pago al final de la fila */
-.tabsRow > :last-child {
+.tabsRow> :last-child {
   flex: none;
-  
+
 }
 
 .seg {
@@ -229,7 +229,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1.6fr) minmax(0, 2.4fr) 112px 36px;
+  grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 2.8fr) 104px 36px;
   align-items: center;
   gap: 12px;
   padding: 12px 4px;
@@ -239,7 +239,7 @@
 /* En escritorio, las tres celdas (barbero, fecha, medio) son columnas de la misma fila. */
 .cells {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px 96px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 84px 88px;
   align-items: center;
   gap: 12px;
   color: var(--muted);
@@ -265,7 +265,7 @@
 
 .headCells {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px 96px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 84px 88px;
   gap: 12px;
 }
 
@@ -468,7 +468,7 @@
   border-top: 1px solid var(--line);
 }
 
-.triple > div {
+.triple>div {
   min-width: 0;
 }
 
@@ -586,7 +586,7 @@
     padding: 12px;
   }
 
-  .tabsRow > .seg {
+  .tabsRow>.seg {
     flex: none;
   }
 
@@ -605,7 +605,7 @@
     gap: 8px 6px;
   }
 
-  .tabsRow > :last-child button {
+  .tabsRow> :last-child button {
     height: 38px;
     padding: 0 6px 0 8px;
     gap: 4px;
@@ -628,19 +628,19 @@
     gap: 4px 10px;
   }
 
-  .row > .ico {
+  .row>.ico {
     grid-area: ico;
   }
 
-  .row > .concept {
+  .row>.concept {
     grid-area: concept;
   }
 
-  .row > .amount {
+  .row>.amount {
     grid-area: amount;
   }
 
-  .row > .del {
+  .row>.del {
     grid-area: del;
   }
 
