@@ -230,6 +230,12 @@
   display: none;
 }
 
+.since {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 @media (max-width: 899px) {
   .bar {
     position: sticky;

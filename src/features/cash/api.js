@@ -12,7 +12,14 @@ import {
 import { db } from '../../lib/firebase'
 import { stateChanged } from '../agenda/api'
 import { normalizeStatus } from '../agenda/status'
-import { applyClientStats, readClientStats } from '../clients/stats'
+import {
+  addVisit,
+  changeVisitAmount,
+  flushClientStats,
+  readClientStats,
+  removeVisit,
+  visitOf,
+} from '../clients/stats'
 import { toDateStr } from '../agenda/time'
 
 export const METHODS = [
@@ -78,24 +85,26 @@ export async function listMovementsByRange(businessId, from, to) {
 }
 
 // Elimina un movimiento. Si era el cobro de un turno, el turno sigue en la agenda (Completado) pero con
-// paidAmount en 0 (la visita del cliente se mantiene). Si el turno ya no existe, se borra solo el movimiento.
+// paidAmount en 0 (la visita del cliente se mantiene, con monto 0 y menos total gastado). Si el turno ya no
+// existe, se borra solo el movimiento. Todo en una transacción (lecturas: el turno y el cliente).
 export async function deleteMovement(businessId, id, appointmentId = null) {
-  const run = (withAppointment) => {
-    const batch = writeBatch(db)
-    batch.delete(doc(db, 'businesses', businessId, 'cash_movements', id))
-    if (withAppointment) {
-      batch.update(doc(db, 'businesses', businessId, 'appointments', appointmentId), { paidAmount: 0 })
+  const movementRef = doc(db, 'businesses', businessId, 'cash_movements', id)
+  const appointmentRef = appointmentId
+    ? doc(db, 'businesses', businessId, 'appointments', appointmentId)
+    : null
+  await runTransaction(db, async (tx) => {
+    const snap = appointmentRef ? await tx.get(appointmentRef) : null
+    const turno = snap?.exists() ? snap.data() : null
+    const paid = turno && normalizeStatus(turno.status) === 'completed' && (turno.paidAmount || 0) > 0
+    const stats = paid ? await readClientStats(tx, businessId, turno.clientId) : null
+    tx.delete(movementRef)
+    if (turno) tx.update(appointmentRef, { paidAmount: 0 })
+    if (stats) {
+      changeVisitAmount(stats, appointmentId, visitOf(turno), 0)
+      flushClientStats(tx, stats)
     }
-    touchCash(batch, businessId)
-    return batch.commit()
-  }
-  if (!appointmentId) return run(false)
-  try {
-    await run(true)
-  } catch (e) {
-    if (e?.code !== 'not-found') throw e
-    await run(false)
-  }
+    touchCash(tx, businessId)
+  })
 }
 
 // Movimiento manual (venta de gaseosa, pago a proveedor, etc.). Devuelve el movimiento guardado.
@@ -123,7 +132,10 @@ export async function deleteAppointmentWithCharge(businessId, appointmentId) {
     const stats = done ? await readClientStats(tx, businessId, turno.clientId) : null
     tx.delete(appointmentRef)
     found.docs.forEach((d) => tx.delete(d.ref))
-    if (done) applyClientStats(tx, stats, { visits: -1 })
+    if (done && stats) {
+      removeVisit(stats, appointmentId, visitOf(turno))
+      flushClientStats(tx, stats)
+    }
     if (!found.empty) touchCash(tx, businessId)
   })
 }
@@ -159,7 +171,8 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
     const snap = await tx.get(appointmentRef)
     const status = snap.exists() ? normalizeStatus(snap.data().status) : null
     if (status !== 'scheduled' && status !== 'in_progress') throw stateChanged()
-    const stats = await readClientStats(tx, businessId, snap.data().clientId)
+    const turno = snap.data()
+    const stats = await readClientStats(tx, businessId, turno.clientId)
 
     tx.update(appointmentRef, {
       status: 'completed',
@@ -170,7 +183,10 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
       endMin,
     })
     tx.set(movementRef, { ...movement, createdAt: serverTimestamp() })
-    applyClientStats(tx, stats, { visits: 1, date: snap.data().date })
+    if (stats) {
+      addVisit(stats, appointment.id, visitOf({ ...turno, paidAmount: amount }))
+      flushClientStats(tx, stats)
+    }
     touchCash(tx, businessId)
   })
   return { movement: { id: movementRef.id, ...movement }, endMin }

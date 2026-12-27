@@ -1,67 +1,86 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Avatar from '../../../components/ui/Avatar'
 import Button from '../../../components/ui/Button'
 import Icon from '../../../components/ui/Icon'
 import { useBusiness } from '../../../context/BusinessContext'
-import { listByClient } from '../../agenda/api'
-import { STATUS_LABEL, normalizeStatus } from '../../agenda/status'
 import { fmtTime } from '../../agenda/time'
 import { formatMoney } from '../../../utils/format'
+import { readHistoryYear } from '../stats'
 import styles from './ClientDetail.module.css'
 
 const formatDate = (d) => d.split('-').reverse().join('/')
+const yearOf = (d) => Number(d.slice(0, 4))
 
 const FIRST = 3 // atenciones visibles al abrir la ficha
 const STEP = 5 // atenciones que suma cada "Ver más"
 
-// Estadísticas de la ficha: solo cuentan los turnos completados (cobrados).
-// `items` viene ordenado del más reciente al más antiguo.
-function summarize(items) {
-    const done = items.filter((a) => normalizeStatus(a.status) === 'completed')
-    const counts = new Map()
-    done.forEach((a) => {
-        if (a.serviceName) counts.set(a.serviceName, (counts.get(a.serviceName) ?? 0) + 1)
-    })
-    // En empate gana el servicio más reciente (el Map conserva el orden de inserción)
+// Servicio más comprado según los contadores del cliente (en empate gana el primero guardado).
+function topService(counts = {}) {
     let top = null
-    counts.forEach((n, name) => {
+    Object.entries(counts).forEach(([name, n]) => {
         if (!top || n > top.n) top = { name, n }
     })
-    return {
-        last: done[0]?.date ?? null,
-        visits: done.length,
-        total: done.reduce((sum, a) => sum + (a.paidAmount || 0), 0),
-        service: top?.name ?? null,
-    }
+    return top?.name ?? null
 }
 
 export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
     const { business } = useBusiness()
-    const [data, setData] = useState({ id: null, items: [], failed: false })
+    const [data, setData] = useState({ key: null, items: [], next: null, failed: false })
     const [count, setCount] = useState(FIRST)
+    const [busy, setBusy] = useState(false)
 
-    // Una lectura por ficha abierta (al cambiar de cliente). Editar el cliente no vuelve a leer.
+    // Historial: un documento por año (1 lectura), empezando por el año de la última visita. "Ver más"
+    // trae años anteriores solo cuando hace falta. Los totales salen del cliente (0 lecturas).
+    const hasVisits = client.visits > 0 && !!client.lastVisit
+    const key = `${client.id}|${client.lastVisit}|${client.visits}`
+    const firstYear = client.firstVisit ? yearOf(client.firstVisit) : null
+
     useEffect(() => {
+        if (!client.visits || !client.lastVisit) return
         let off = false
-        listByClient(business.id, client.id)
-            .then((items) => !off && setData({ id: client.id, items, failed: false }))
-            .catch(() => !off && setData({ id: client.id, items: [], failed: true }))
+        const start = yearOf(client.lastVisit)
+        const stop = client.firstVisit ? yearOf(client.firstVisit) : start
+        readHistoryYear(business.id, client.id, start)
+            .then(
+                (items) =>
+                    !off && setData({ key, items, next: start - 1 >= stop ? start - 1 : null, failed: false })
+            )
+            .catch(() => !off && setData({ key, items: [], next: null, failed: true }))
         return () => {
             off = true
         }
-    }, [business.id, client.id])
+    }, [business.id, client.id, client.lastVisit, client.visits, client.firstVisit, key])
 
-    const loading = data.id !== client.id
-    const items = useMemo(() => (loading ? [] : data.items), [loading, data.items])
-    const sum = useMemo(() => summarize(items), [items])
+    const loading = hasVisits && data.key !== key
+    const items = loading || !hasVisits ? [] : data.items
     const shown = items.slice(0, count)
+    const canMore = items.length > count || data.next !== null
 
-    const dash = (value) => (loading || data.failed ? '—' : value)
+    const more = async () => {
+        const target = count + STEP
+        setCount(target)
+        if (items.length >= target || data.next === null) return
+        setBusy(true)
+        try {
+            let list = items
+            let y = data.next
+            while (list.length < target && y >= firstYear) {
+                list = [...list, ...(await readHistoryYear(business.id, client.id, y))]
+                y -= 1
+            }
+            setData((d) => (d.key === key ? { ...d, items: list, next: y >= firstYear ? y : null } : d))
+        } catch {
+            setData((d) => ({ ...d, moreFailed: true }))
+        } finally {
+            setBusy(false)
+        }
+    }
+
     const STATS = [
-        { icon: 'calendar', label: 'Última visita', value: dash(sum.last ? formatDate(sum.last) : '—') },
-        { icon: 'star', label: 'Visitas', value: dash(sum.visits) },
-        { icon: 'dollar', label: 'Total gastado', value: dash(formatMoney(sum.total)) },
-        { icon: 'trophy', label: 'Servicio más frecuente', value: dash(sum.service ?? '—') },
+        { icon: 'calendar', label: 'Última visita', value: client.lastVisit ? formatDate(client.lastVisit) : '—' },
+        { icon: 'star', label: 'Visitas', value: client.visits || 0 },
+        { icon: 'dollar', label: 'Total gastado', value: formatMoney(client.spent || 0) },
+        { icon: 'trophy', label: 'Servicio más frecuente', value: topService(client.serviceCounts) ?? '—' },
     ]
 
     return (
@@ -137,6 +156,9 @@ export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
                     <h3 className={styles.title}>
                         <Icon name="clock" /> Historial de atenciones
                     </h3>
+                    {client.firstVisit && (
+                        <p className={styles.since}>Primera visita: {formatDate(client.firstVisit)}</p>
+                    )}
                     {loading ? (
                         <p className={styles.empty}>Cargando…</p>
                     ) : data.failed ? (
@@ -146,35 +168,29 @@ export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
                     ) : (
                         <>
                             <ul className={styles.list}>
-                                {shown.map((a) => {
-                                    const status = normalizeStatus(a.status)
-                                    return (
-                                        <li
-                                            key={a.id}
-                                            className={`${styles.item} ${status === 'cancelled' ? styles.cancelled : ''}`}
-                                        >
-                                            <div className={styles.when}>
-                                                {formatDate(a.date)}
-                                                <span>{fmtTime(a.startMin)}</span>
-                                            </div>
-                                            <div className={styles.what}>
-                                                <strong>{a.serviceName || 'Servicio sin especificar'}</strong>
-                                                <span>{a.barberName || 'Sin barbero'}</span>
-                                            </div>
-                                            <div className={styles.how}>
-                                                <strong>
-                                                    {formatMoney(status === 'completed' ? a.paidAmount || 0 : a.price || 0)}
-                                                </strong>
-                                                <span className={`${styles.badge} ${styles[status]}`}>
-                                                    {STATUS_LABEL[status]}
-                                                </span>
-                                            </div>
-                                        </li>
-                                    )
-                                })}
+                                {shown.map((a) => (
+                                    <li key={a.id} className={styles.item}>
+                                        <div className={styles.when}>
+                                            {formatDate(a.d)}
+                                            <span>{fmtTime(a.t)}</span>
+                                        </div>
+                                        <div className={styles.what}>
+                                            <strong>{a.s || 'Servicio sin especificar'}</strong>
+                                            <span>{a.b || 'Sin barbero'}</span>
+                                        </div>
+                                        <div className={styles.how}>
+                                            <strong>{formatMoney(a.a || 0)}</strong>
+                                        </div>
+                                    </li>
+                                ))}
                             </ul>
-                            {items.length > count && (
-                                <Button onClick={() => setCount((n) => n + STEP)}>Ver más</Button>
+                            {data.moreFailed && (
+                                <p className={styles.empty}>No se pudieron cargar más atenciones.</p>
+                            )}
+                            {canMore && (
+                                <Button onClick={more} disabled={busy}>
+                                    {busy ? 'Cargando…' : 'Ver más'}
+                                </Button>
                             )}
                         </>
                     )}

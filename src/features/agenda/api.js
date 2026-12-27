@@ -13,7 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
-import { applyClientStats, readClientStats } from '../clients/stats'
+import { addVisit, flushClientStats, readClientStats, removeVisit, visitOf } from '../clients/stats'
 import { normalizeStatus } from './status'
 
 const col = (businessId) => collection(db, 'businesses', businessId, 'appointments')
@@ -72,25 +72,33 @@ export const createAppointment = (businessId, data) =>
     createdAt: serverTimestamp(),
   })
 
-// Si se cambia el cliente de un turno ya completado, los datos de cobro pasan del cliente anterior al nuevo.
+// Si el turno está completado y cambia su cliente, fecha, hora, servicio o barbero, los datos de cobro
+// (contadores e historial) se corrigen: salen del cliente anterior y entran en el nuevo (puede ser el mismo).
 export const updateAppointment = (businessId, id, data) =>
   runTransaction(db, async (tx) => {
     const snap = await tx.get(ref(businessId, id))
     const old = snap.exists() ? snap.data() : null
-    const moved =
-      old &&
-      normalizeStatus(old.status) === 'completed' &&
-      'clientId' in data &&
-      (data.clientId ?? null) !== (old.clientId ?? null)
-    const from = moved ? await readClientStats(tx, businessId, old.clientId) : null
-    const to = moved ? await readClientStats(tx, businessId, data.clientId) : null
+    const next = old ? { ...old, ...data } : null
+    const done = old && normalizeStatus(old.status) === 'completed' && old.clientId
+    const oldV = done ? visitOf(old) : null
+    const newV = done ? visitOf(next) : null
+    const changed =
+      done &&
+      ((next.clientId ?? null) !== old.clientId || JSON.stringify(oldV) !== JSON.stringify(newV))
+    let from = null
+    let to = null
+    if (changed) {
+      from = await readClientStats(tx, businessId, old.clientId)
+      to = next.clientId === old.clientId ? from : await readClientStats(tx, businessId, next.clientId)
+    }
     tx.update(ref(businessId, id), data)
-    if (moved) {
-      applyClientStats(tx, from, { visits: -1 })
-      applyClientStats(tx, to, { visits: 1, date: data.date ?? old.date })
+    if (changed) {
+      removeVisit(from, id, oldV)
+      addVisit(to, id, newV)
+      flushClientStats(tx, from)
+      if (to !== from) flushClientStats(tx, to)
     }
   })
-
 export const deleteAppointment = (businessId, id) => deleteDoc(ref(businessId, id))
 
 // Error que se lanza cuando el turno ya cambió de estado (por ejemplo, desde otro dispositivo).
