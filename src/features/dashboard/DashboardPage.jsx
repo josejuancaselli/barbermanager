@@ -414,7 +414,7 @@ export default function DashboardPage() {
               </>
             )}
           </section>
-          
+
           <BirthdayCard bookedToday={new Set(items.map((i) => i.clientId))} />
 
         </aside>
@@ -431,6 +431,7 @@ export default function DashboardPage() {
       {modal === 'express' && (
         <Modal title="Turno express" icon="bolt" sheet onClose={() => setModal(null)}>
           <ExpressForm
+            hours={hours}
             barbers={activeBarbers}
             barberId={activeBarbers[0]?.id ?? null}
             onSaved={() => setModal(null)}

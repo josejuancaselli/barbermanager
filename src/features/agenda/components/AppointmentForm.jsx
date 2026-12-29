@@ -10,6 +10,7 @@ import { formatDuration, formatMoney } from '../../../utils/format'
 import { useClients } from '../../clients/ClientsContext'
 import { listServices } from '../../services/api'
 import { checkOverlap, createAppointment, updateAppointment } from '../api'
+import { DAY_NAMES, dayIndex, isOpenOn } from '../../settings/api'
 import { fmtTime, parseTime } from '../time'
 import DurationMenu from './DurationMenu'
 import styles from './AppointmentForm.module.css'
@@ -84,10 +85,10 @@ export default function AppointmentForm({
   const { business } = useBusiness()
   // El servicio del turno conserva su nombre y precio, aunque haya cambiado o ya no exista.
   const own = useMemo(
-  () => (a?.serviceId ? { id: a.serviceId, name: a.serviceName, price: a.price } : null),
-  [a]
-)
-    const { clients: allClients, add: addClient } = useClients()
+    () => (a?.serviceId ? { id: a.serviceId, name: a.serviceName, price: a.price } : null),
+    [a]
+  )
+  const { clients: allClients, add: addClient } = useClients()
   const clients = allClients
   const [services, setServices] = useState(own ? [own] : [])
   const [f, setF] = useState({
@@ -112,7 +113,7 @@ export default function AppointmentForm({
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    
+
     listServices(business.id).then((s) => {
       const list = s.map((x) => (x.id === own?.id ? own : x))
       if (own && !list.some((x) => x.id === own.id)) list.push(own)
@@ -123,20 +124,20 @@ export default function AppointmentForm({
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
 
   const onService = (id) => {
-  const s = services.find((x) => x.id === id)
-  setF((p) => ({
-    ...p,
-    serviceId: id,
-    price: s ? String(s.price) : p.price,
-    duration: s?.duration ?? p.duration,
-  }))
-}
+    const s = services.find((x) => x.id === id)
+    setF((p) => ({
+      ...p,
+      serviceId: id,
+      price: s ? String(s.price) : p.price,
+      duration: s?.duration ?? p.duration,
+    }))
+  }
 
   const matches =
     text.trim() && !client && !adding
       ? clients
-          .filter((c) => norm(c.name).includes(norm(text)) || (c.phone || '').includes(text))
-          .slice(0, 5)
+        .filter((c) => norm(c.name).includes(norm(text)) || (c.phone || '').includes(text))
+        .slice(0, 5)
       : []
 
   // Inicios posibles: desde la apertura hasta 15 min antes del cierre
@@ -152,6 +153,12 @@ export default function AppointmentForm({
     const start = parseTime(f.time)
     const duration = Number(f.duration)
     if (!f.date) return setError('Elegí la fecha.')
+    // Un turno nuevo (o movido de día) no puede quedar en un día que la barbería no atiende
+    if ((!a || a.date !== f.date) && !isOpenOn(hours, f.date)) {
+      return setError(
+        `La barbería no atiende los ${DAY_NAMES[dayIndex(f.date)]}. Cambialo en Configuración → Horario laboral.`
+      )
+    }
     if (adding && !text.trim()) return setError('Escribí el nombre del cliente nuevo.')
     const end = start + duration
     if (end > 24 * 60) return setError('El turno no puede pasar de medianoche.')
@@ -163,7 +170,7 @@ export default function AppointmentForm({
       const name = (client?.name ?? text).trim()
       let clientId = client?.id ?? null
       if (!client && adding) {
-               const created = await addClient({
+        const created = await addClient({
           name,
           phone: phone.trim(),
           birthDate: '',
@@ -245,7 +252,7 @@ export default function AppointmentForm({
           </>
         ) : (
           <>
-                        <SearchBox
+            <SearchBox
               value={text}
               onChange={setText}
               placeholder="Buscar cliente por nombre o teléfono…"
@@ -338,14 +345,14 @@ export default function AppointmentForm({
             )}
           >
             {(close) => (
-  <DurationMenu
-    value={dur}
-    onPick={(d) => {
-      set('duration', d)
-      close()
-    }}
-  />
-)}
+              <DurationMenu
+                value={dur}
+                onPick={(d) => {
+                  set('duration', d)
+                  close()
+                }}
+              />
+            )}
           </Dropdown>
 
           <label className={styles.stat}>
@@ -466,8 +473,8 @@ export default function AppointmentForm({
           Cancelar
         </Button>
         <Button primary type="submit" disabled={saving}>
-  {saving ? 'Guardando…' : a ? 'Guardar cambios' : 'Crear turno'}
-</Button>
+          {saving ? 'Guardando…' : a ? 'Guardar cambios' : 'Crear turno'}
+        </Button>
       </div>
     </form>
   )

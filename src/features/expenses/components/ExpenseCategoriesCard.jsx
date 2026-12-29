@@ -12,8 +12,13 @@ import {
 } from '../api'
 import styles from './ExpenseCategoriesCard.module.css'
 
+// Íconos que se pueden elegir para un concepto
+const ICONS = ['tag', 'wallet', 'cash', 'card', 'users', 'building', 'scissors', 'bolt', 'phoneMobile', 'laptop', 'file', 'gift']
+
 function CategoryForm({ category, onSave, onCancel }) {
   const [name, setName] = useState(category.name ?? '')
+  const [description, setDescription] = useState(category.description ?? '')
+  const [icon, setIcon] = useState(category.icon ?? 'tag')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,7 +28,7 @@ function CategoryForm({ category, onSave, onCancel }) {
     setSaving(true)
     setError('')
     try {
-      await onSave({ name: name.trim() })
+      await onSave({ name: name.trim(), description: description.trim(), icon })
     } catch {
       setError('No se pudo guardar. Intentá de nuevo.')
       setSaving(false)
@@ -43,6 +48,33 @@ function CategoryForm({ category, onSave, onCancel }) {
           onChange={(e) => setName(e.target.value)}
         />
       </label>
+      <label className={styles.field}>
+        Descripción (opcional)
+        <input
+          className={styles.input}
+          value={description}
+          maxLength={80}
+          placeholder="Ej.: Pago mensual al personal"
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </label>
+      <div className={styles.field} role="group" aria-label="Ícono">
+        Ícono
+        <div className={styles.icons}>
+          {ICONS.map((n) => (
+            <button
+              type="button"
+              key={n}
+              className={`${styles.iconBtn} ${icon === n ? styles.iconOn : ''}`}
+              aria-pressed={icon === n}
+              aria-label={n}
+              onClick={() => setIcon(n)}
+            >
+              <Icon name={n} size={20} />
+            </button>
+          ))}
+        </div>
+      </div>
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.actions}>
         <Button type="button" onClick={onCancel} disabled={saving}>
@@ -124,9 +156,8 @@ export default function ExpenseCategoriesCard() {
         )}
         {sorted.map((c) => (
           <div className={styles.row} key={c.id}>
-            {/* PLACEHOLDER: ícono propio y descripción por concepto (la descripción se muestra si existe, aún no se edita). */}
             <span className={styles.tile}>
-              <Icon name="tag" size={20} />
+              <Icon name={c.icon || 'tag'} size={20} />
             </span>
             <div className={styles.text}>
               <strong className={styles.name}>{c.name}</strong>

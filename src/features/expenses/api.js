@@ -8,6 +8,7 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { touchQuietly } from '../settings/api'
 
 // Conceptos de egreso que define cada negocio (sueldos, proveedores, alquiler...).
 const col = (businessId) => collection(db, 'businesses', businessId, 'expense_categories')
@@ -18,9 +19,18 @@ export async function listExpenseCategories(businessId) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
-export const createExpenseCategory = (businessId, data) =>
-  addDoc(col(businessId), { ...data, createdAt: serverTimestamp() })
+export async function createExpenseCategory(businessId, data) {
+  const created = await addDoc(col(businessId), { ...data, createdAt: serverTimestamp() })
+  touchQuietly(businessId)
+  return created
+}
 
-export const updateExpenseCategory = (businessId, id, data) => updateDoc(ref(businessId, id), data)
+export async function updateExpenseCategory(businessId, id, data) {
+  await updateDoc(ref(businessId, id), data)
+  touchQuietly(businessId)
+}
 
-export const deleteExpenseCategory = (businessId, id) => deleteDoc(ref(businessId, id))
+export async function deleteExpenseCategory(businessId, id) {
+  await deleteDoc(ref(businessId, id))
+  touchQuietly(businessId)
+}

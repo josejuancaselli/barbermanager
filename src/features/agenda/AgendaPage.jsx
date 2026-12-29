@@ -6,7 +6,7 @@ import { useBusiness } from '../../context/BusinessContext'
 import { listBarbers } from '../barbers/api'
 import { birthdaysOn } from '../clients/birthdays'
 import { useClients } from '../clients/ClientsContext'
-import { DEFAULT_HOURS, getHours } from '../settings/api'
+import { DEFAULT_HOURS, DAY_NAMES, dayIndex, getHours, isOpenOn } from '../settings/api'
 import { chargeAppointment, deleteAppointmentWithCharge } from '../cash/api'
 import ChargeForm from '../cash/components/ChargeForm'
 import { startAppointment, watchByRange } from './api'
@@ -99,6 +99,8 @@ export default function AgendaPage() {
   const current = tab ? tab.id : barber
 
   const dayBirthdays = week ? [] : birthdaysOn(clients, date)
+  // Día que la barbería no atiende (Configuración → Horario laboral): no admite turnos nuevos
+  const closed = !week && !isOpenOn(hours, date)
 
   const visible = items.filter((i) => current === 'all' || (i.barberId ?? 'none') === current)
 
@@ -159,7 +161,7 @@ export default function AgendaPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.top}>
+            <div className={styles.top}>
         <h1 className={styles.title}>Agenda</h1>
         {dayBirthdays.length > 0 && (
           <div className={styles.bday} title={dayBirthdays.map((c) => c.name).join(', ')}>
@@ -255,9 +257,16 @@ export default function AgendaPage() {
 
 
 
+      {closed && (
+        <p className={styles.closed}>
+          La barbería no atiende los {DAY_NAMES[dayIndex(date)]}. Podés cambiarlo en Configuración → Horario laboral.
+        </p>
+      )}
+
       {week ? (
         <WeekGrid
           start={from}
+          openDays={hours.days}
           items={visible}
           barbers={barbers}
           clients={clients}
@@ -277,7 +286,7 @@ export default function AgendaPage() {
           rangeEnd={hours.close / 60}
           columns={columns}
           colorOf={colorOf}
-          onSlot={(startMin, barberId) => setSlot({ startMin, barberId })}
+          onSlot={(startMin, barberId) => !closed && setSlot({ startMin, barberId })}
           onSelect={setSelected}
         />
       )}
@@ -321,6 +330,7 @@ export default function AgendaPage() {
           onClose={() => setExpress(false)}
         >
           <ExpressForm
+            hours={hours}
             barbers={activeBarbers}
             barberId={tab ? tab.id : barber}
             onSaved={onSaved}

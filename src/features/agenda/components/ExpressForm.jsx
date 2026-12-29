@@ -6,6 +6,7 @@ import { useBusiness } from '../../../context/BusinessContext'
 import { formatDuration, formatMoney } from '../../../utils/format'
 import { listServices } from '../../services/api'
 import { checkOverlap, createAppointment } from '../api'
+import { DAY_NAMES, dayIndex, isOpenOn } from '../../settings/api'
 import { fmtTime, toDateStr } from '../time'
 import DurationMenu from './DurationMenu'
 import styles from './ExpressForm.module.css'
@@ -21,7 +22,7 @@ const nowSlot = () => {
 
 // Turno al paso: hoy, a la hora actual redondeada. Sin cliente. No puede pisar otro turno del barbero
 // (los cancelados y los ya completados no cuentan).
-export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
+export default function ExpressForm({ hours, barbers, barberId, onSaved, onCancel }) {
     const { business } = useBusiness()
     const [services, setServices] = useState([])
     const [serviceId, setServiceId] = useState('')
@@ -36,7 +37,7 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
 
     useEffect(() => {
         listServices(business.id).then((s) => {
-                        const list = s
+            const list = s
             setServices(list)
             if (list[0]) {
                 setServiceId(list[0].id)
@@ -59,6 +60,10 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
         e.preventDefault()
         const value = Number(price)
         if (!value) return setError('Ingresá el monto a cobrar.')
+        const today = toDateStr(new Date())
+        if (hours && !isOpenOn(hours, today)) {
+            return setError(`Hoy la barbería no atiende (${DAY_NAMES[dayIndex(today)]}). Cambialo en Configuración → Horario laboral.`)
+        }
         setError('')
         setSaving(true)
         try {
@@ -204,8 +209,8 @@ export default function ExpressForm({ barbers, barberId, onSaved, onCancel }) {
                     Cancelar
                 </button>
                 <Button primary type="submit" disabled={saving}>
-    {saving ? 'Guardando…' : 'Guardar corte al paso'}
-</Button>
+                    {saving ? 'Guardando…' : 'Guardar corte al paso'}
+                </Button>
             </div>
         </form>
     )

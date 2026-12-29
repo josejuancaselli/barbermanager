@@ -1,5 +1,6 @@
 import { addDoc, collection, doc, getDocs, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { touchQuietly } from '../settings/api'
 
 const col = (businessId) => collection(db, 'businesses', businessId, 'barbers')
 
@@ -10,8 +11,13 @@ export async function listBarbers(businessId) {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export const createBarber = (businessId, data) =>
-  addDoc(col(businessId), { active: true, ...data, createdAt: serverTimestamp() })
+export async function createBarber(businessId, data) {
+  const created = await addDoc(col(businessId), { active: true, ...data, createdAt: serverTimestamp() })
+  touchQuietly(businessId)
+  return created
+}
 
-export const updateBarber = (businessId, id, data) =>
-  updateDoc(doc(db, 'businesses', businessId, 'barbers', id), data)
+export async function updateBarber(businessId, id, data) {
+  await updateDoc(doc(db, 'businesses', businessId, 'barbers', id), data)
+  touchQuietly(businessId)
+}

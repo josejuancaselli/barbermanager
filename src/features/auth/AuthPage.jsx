@@ -9,11 +9,12 @@ const MSG = {
   'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
   'auth/invalid-email': 'El correo no es válido.',
   'auth/too-many-requests': 'Demasiados intentos. Probá más tarde.',
+  'auth/missing-email': 'Escribí tu correo.',
   'auth/popup-closed-by-user': '',
 }
 
 export default function AuthPage() {
-  const { user, login, loginGoogle, register, resendVerification, refresh, logout } = useAuth()
+  const { user, login, loginGoogle, register, resendVerification, resetPassword, refresh, logout } = useAuth()
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
@@ -46,7 +47,7 @@ export default function AuthPage() {
           <img className={styles.logo} src={LOGOS.dark} alt="Barber Manager" />
           <h1>Verificá tu correo</h1>
           <p className={styles.info}>
-            Te enviamos un link a <b>{user.email}</b>. Abrilo y después tocá el botón.
+            Te enviamos un link a <b>{user.email}</b>. Abrilo y después tocá el botón. Si no lo ves, revisá la carpeta de spam.
           </p>
           <button
             className={`${styles.btn} ${styles.primary}`}
@@ -77,6 +78,22 @@ export default function AuthPage() {
 
   const isLogin = mode === 'login'
 
+  // Sin sesión: manda el mail para elegir una contraseña nueva al correo escrito
+  const forgot = run(async () => {
+    const email = form.email.trim()
+    if (!email) {
+      setError('Escribí tu correo arriba y volvé a tocar el botón.')
+      return
+    }
+    try {
+      await resetPassword(email)
+    } catch (err) {
+      // No se revela si el correo está registrado
+      if (err.code !== 'auth/user-not-found') throw err
+    }
+    setInfo('Si el correo está registrado, te enviamos un mail para elegir una contraseña nueva. Revisá también la carpeta de spam.')
+  })
+
   return (
     <div className={styles.wrap}>
       <div className={styles.card}>
@@ -101,6 +118,11 @@ export default function AuthPage() {
           Continuar con Google
         </button>
         {msgs}
+        {isLogin && (
+          <button type="button" className={styles.link} onClick={forgot}>
+            ¿Olvidaste tu contraseña?
+          </button>
+        )}
         <button className={styles.link} onClick={() => setMode(isLogin ? 'register' : 'login')}>
           {isLogin ? '¿No tenés cuenta? Registrate' : '¿Ya tenés cuenta? Ingresá'}
         </button>

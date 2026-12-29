@@ -181,6 +181,15 @@
   white-space: nowrap;
 }
 
+.closed {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
 @media (max-width: 720px) {
 

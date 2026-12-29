@@ -358,3 +358,78 @@
   color: var(--muted);
   font-size: 0.75rem;
 }
+
+.nameForm,
+.danger {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nameForm {
+  flex: 1;
+}
+
+.danger {
+  padding: 14px;
+  border: 1px solid var(--danger);
+  border-radius: 14px;
+  background: #fff6f6;
+}
+
+.danger p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.formBtns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+.close:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

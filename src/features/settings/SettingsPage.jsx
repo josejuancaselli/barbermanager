@@ -1,34 +1,60 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useBusiness } from '../../context/BusinessContext'
 import Button from '../../components/ui/Button'
 import CardHead from '../../components/ui/CardHead'
 import Icon from '../../components/ui/Icon'
+import Select from '../../components/ui/Select'
 import BarbersCard from '../barbers/components/BarbersCard'
 import ExpenseCategoriesCard from '../expenses/components/ExpenseCategoriesCard'
 import AccountDrawer from './components/AccountDrawer'
 import HoursCard from './components/HoursCard'
+import { watchLastChange } from './api'
 import styles from './SettingsPage.module.css'
+
+const COUNTRIES = ['Argentina', 'Bolivia', 'Chile', 'Colombia', 'España', 'México', 'Paraguay', 'Perú', 'Uruguay', 'Otro'].map(
+  (c) => ({ value: c, label: c })
+)
+
+// Plan: por ahora todos usan la prueba; todavía no hay cobro.
+const PLAN = 'Prueba'
+
+const p = (n) => String(n).padStart(2, '0')
+const lastChangeLabel = (d) => {
+  if (!d) return '—'
+  const time = `${p(d.getHours())}:${p(d.getMinutes())}`
+  return d.toDateString() === new Date().toDateString()
+    ? `hoy ${time}`
+    : `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${time}`
+}
 
 export default function SettingsPage() {
   const { user } = useAuth()
-  const { business, renameBusiness } = useBusiness()
-  const [name, setName] = useState(null) // null: no se está editando
+  const { business, updateBusiness } = useBusiness()
+  const [form, setForm] = useState(null) // null: no se está editando; { name, country }
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [account, setAccount] = useState(false)
+  const [changedAt, setChangedAt] = useState(null)
+
+  // Fecha del último cambio de Configuración (en vivo)
+  useEffect(() => watchLastChange(business.id, setChangedAt), [business.id])
+
+  const country = business.country ?? 'Argentina'
 
   const save = async (e) => {
     e.preventDefault()
-    const clean = name.trim()
-    if (!clean) return
+    const name = form.name.trim()
+    if (!name) return
     setSaving(true)
     setError('')
     try {
-      if (clean !== business.name) await renameBusiness(clean)
-      setName(null)
+      if (name !== business.name || form.country !== country) {
+        await updateBusiness({ name, country: form.country })
+      }
+      setForm(null)
     } catch {
-      setError('No se pudo guardar el nombre. Intentá de nuevo.')
+      setError('No se pudo guardar. Intentá de nuevo.')
     } finally {
       setSaving(false)
     }
@@ -42,12 +68,11 @@ export default function SettingsPage() {
           <p className={styles.sub}>Gestión de negocio, barberos, horarios y categorías de gastos</p>
         </div>
         <div className={styles.headRight}>
-          {/* PLACEHOLDER: falta guardar y mostrar la fecha del último cambio. */}
           <div className={styles.saved}>
             <Icon name="bolt" size={18} />
             <div>
               <strong>Guardado automáticamente</strong>
-              <small>Último cambio: —</small>
+              <small>Último cambio: {lastChangeLabel(changedAt)}</small>
             </div>
           </div>
           <Button onClick={() => setAccount(true)}>Ver cuenta</Button>
@@ -58,13 +83,13 @@ export default function SettingsPage() {
         <div className={styles.col}>
           <section className={styles.card}>
             <CardHead icon="building" title="Negocio">
-              {name === null && (
+              {form === null && (
                 <button
                   type="button"
                   className={styles.link}
                   onClick={() => {
                     setError('')
-                    setName(business.name)
+                    setForm({ name: business.name, country })
                   }}
                 >
                   Editar perfil
@@ -72,7 +97,7 @@ export default function SettingsPage() {
               )}
             </CardHead>
 
-            {name === null ? (
+            {form === null ? (
               <div className={styles.biz}>
                 <div className={styles.bizInfo}>
                   <strong className={styles.bizName}>{business.name}</strong>
@@ -82,15 +107,14 @@ export default function SettingsPage() {
                     <span className={styles.pill}>Administrador</span>
                   </div>
                   <span className={styles.muted}>Cuenta / Propietario</span>
-                  {/* PLACEHOLDER: plan y país todavía no existen como datos. */}
                   <dl className={styles.meta}>
                     <div>
                       <dt>Plan</dt>
-                      <dd>Barber Manager Pro</dd>
+                      <dd>{PLAN}</dd>
                     </div>
                     <div>
                       <dt>País</dt>
-                      <dd>Argentina</dd>
+                      <dd>{country}</dd>
                     </div>
                   </dl>
                 </div>
@@ -105,21 +129,34 @@ export default function SettingsPage() {
                 </div>
               </div>
             ) : (
-              <form className={styles.nameRow} onSubmit={save}>
-                <input
-                  className={styles.input}
-                  aria-label="Nombre del negocio"
-                  value={name}
-                  maxLength={60}
-                  autoFocus
-                  onChange={(e) => setName(e.target.value)}
-                />
-                <Button type="button" disabled={saving} onClick={() => setName(null)}>
-                  Cancelar
-                </Button>
-                <Button primary type="submit" disabled={saving || !name.trim()}>
-                  Guardar
-                </Button>
+              <form className={styles.editForm} onSubmit={save}>
+                <label className={styles.fieldCol}>
+                  Nombre del negocio
+                  <input
+                    className={styles.input}
+                    value={form.name}
+                    maxLength={60}
+                    autoFocus
+                    onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  />
+                </label>
+                <div className={styles.fieldCol}>
+                  País
+                  <Select
+                    label="País"
+                    value={form.country}
+                    onChange={(v) => setForm((f) => ({ ...f, country: v }))}
+                    options={COUNTRIES}
+                  />
+                </div>
+                <div className={styles.editActions}>
+                  <Button type="button" disabled={saving} onClick={() => setForm(null)}>
+                    Cancelar
+                  </Button>
+                  <Button primary type="submit" disabled={saving || !form.name.trim()}>
+                    Guardar
+                  </Button>
+                </div>
               </form>
             )}
             {error && <span className={styles.error}>{error}</span>}

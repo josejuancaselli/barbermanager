@@ -1,18 +1,25 @@
 import Icon from '../../../components/ui/Icon'
 import { birthdaysOn } from '../../clients/birthdays'
 import { STATUS_LABEL, normalizeStatus } from '../status'
+import { dayIndex } from '../../settings/api'
 import { addDays, dayNum, dayShort, fmtTime, toDateStr } from '../time'
 import styles from './WeekGrid.module.css'
 
 const MAX = 4
 
-export default function WeekGrid({ start, items, barbers, clients = [], loading, onDay, onSelect }) {
+export default function WeekGrid({ start, items, barbers, clients = [], openDays, loading, onDay, onSelect }) {
   const today = toDateStr(new Date())
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+  // Los días cerrados no se muestran, salvo que tengan turnos cargados antes de cerrarlos
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter(
+    (d) => openDays?.[dayIndex(d)] !== false || items.some((i) => i.date === d)
+  )
   const colorOf = (id) => barbers.find((b) => b.id === id)?.color
 
   return (
-    <div className={`${styles.week} ${loading ? styles.loading : ''}`}>
+    <div
+      className={`${styles.week} ${loading ? styles.loading : ''}`}
+      style={{ gridTemplateColumns: `repeat(${days.length}, minmax(150px, 1fr))` }}
+    >
       {days.map((d) => {
         const list = items.filter((i) => i.date === d)
         const bdays = birthdaysOn(clients, d)

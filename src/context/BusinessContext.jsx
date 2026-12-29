@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { signOut } from 'firebase/auth'
 import { collection, doc, getDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { auth, db } from '../lib/firebase'
+import { touchQuietly } from '../features/settings/api'
 import { useAuth } from './AuthContext'
 
 const BusinessContext = createContext(null)
@@ -15,14 +17,28 @@ export function BusinessProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const read = () => getDoc(doc(db, 'users', user.uid))
     const load = async () => {
-      const userSnap = await getDoc(doc(db, 'users', user.uid))
-      const id = userSnap.data()?.businessId
-      if (id) {
-        const snap = await getDoc(doc(db, 'businesses', id))
-        setBusiness({ id, ...snap.data() })
+      try {
+        let userSnap
+        try {
+          userSnap = await read()
+        } catch (e) {
+          if (e.code !== 'permission-denied') throw e
+          // El token puede ser anterior a la verificación del correo: se renueva y se reintenta una vez
+          await auth.currentUser.getIdToken(true)
+          userSnap = await read()
+        }
+        const id = userSnap.data()?.businessId
+        if (id) {
+          const snap = await getDoc(doc(db, 'businesses', id))
+          setBusiness({ id, ...snap.data() })
+        }
+        setLoading(false)
+      } catch {
+        // Sin datos no se puede seguir: se cierra la sesión para volver al ingreso en vez de quedar cargando
+        signOut(auth)
       }
-      setLoading(false)
     }
     load()
   }, [user.uid])
@@ -32,6 +48,7 @@ export function BusinessProvider({ children }) {
     const data = {
       name,
       ownerId: user.uid,
+      country: 'Argentina',
       currency: 'ARS',
       timezone: 'America/Argentina/Buenos_Aires',
       active: true,
@@ -53,13 +70,15 @@ export function BusinessProvider({ children }) {
     setBusiness({ id: ref.id, ...data })
   }
 
-  const renameBusiness = async (name) => {
-    await updateDoc(doc(db, 'businesses', business.id), { name })
-    setBusiness((b) => ({ ...b, name }))
+  // Datos editables del negocio (nombre, país).
+  const updateBusiness = async (data) => {
+    await updateDoc(doc(db, 'businesses', business.id), data)
+    setBusiness((b) => ({ ...b, ...data }))
+    touchQuietly(business.id)
   }
 
   return (
-    <BusinessContext.Provider value={{ business, loading, createBusiness, renameBusiness }}>
+    <BusinessContext.Provider value={{ business, loading, createBusiness, updateBusiness }}>
       {children}
     </BusinessContext.Provider>
   )
