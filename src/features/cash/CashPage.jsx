@@ -15,11 +15,19 @@ import { listBarbers } from '../barbers/api'
 import { listExpenseCategories } from '../expenses/api'
 import { listProducts } from '../products/api'
 import { listServices } from '../services/api'
-import { METHODS, METHOD_LABEL, deleteMovement, listMovementsByRange, watchCashChanges } from './api'
+import {
+  METHODS,
+  METHOD_LABEL,
+  deleteMovement,
+  listMovementsByRange,
+  watchCashChanges,
+  watchMovementsByRange,
+} from './api'
 import QuickMovement from './components/QuickMovement'
 import styles from './CashPage.module.css'
 
 const PAGE = 50 // filas que se muestran por vez (sin lecturas extra)
+const LIVE_DAYS = 30 // períodos de hasta 30 días se actualizan en vivo; los más largos, con el botón Actualizar
 
 const RANGES = [
   { value: 'week', label: 'Última semana', days: 7 },
@@ -100,6 +108,10 @@ export default function CashPage() {
   const [all, setAll] = useState([])
   const [covered, setCovered] = useState([])
   const [failedKey, setFailedKey] = useState(null)
+  // Períodos cortos: movimientos escuchados en vivo (liveKey = período al que corresponden).
+  const [liveDocs, setLiveDocs] = useState([])
+  const [liveKey, setLiveKey] = useState(null)
+  const [tick, setTick] = useState(0)
   const [error, setError] = useState('')
   const [outdated, setOutdated] = useState(false) // otro dispositivo cambió la caja desde que se cargó
   const [barbers, setBarbers] = useState([])
@@ -119,6 +131,8 @@ export default function CashPage() {
   const from = rangeKey === 'custom' ? customFrom : addDays(today, -(preset.days - 1))
   const to = rangeKey === 'custom' ? customTo : today
   const valid = from <= to
+  const live = valid && from >= addDays(to, -(LIVE_DAYS - 1))
+  const periodKey = `${from}_${to}`
 
   // Barberos, servicios y artículos: una sola carga por visita (nombres de barbero y conceptos del alta).
   useEffect(() => {
@@ -129,13 +143,16 @@ export default function CashPage() {
   }, [business.id])
 
   // Solo se descargan las fechas del período que todavía no se leyeron en esta visita.
-  // Cambiar entre períodos ya cubiertos no consume lecturas.
+  // Cambiar entre períodos ya cubiertos no consume lecturas. (Solo períodos largos: los de hasta 30 días
+  // se escuchan en vivo.)
   const missing = useMemo(
-    () => (valid ? missingParts(covered, from, to) : []),
-    [valid, covered, from, to]
+    () => (valid && !live ? missingParts(covered, from, to) : []),
+    [valid, live, covered, from, to]
   )
   const missingKey = missing.map(([a, b]) => `${a}_${b}`).join('|')
-  const loading = missing.length > 0 && failedKey !== missingKey
+  const loading = live
+    ? liveKey !== periodKey && failedKey !== periodKey
+    : missing.length > 0 && failedKey !== missingKey
 
   useEffect(() => {
     if (!missing.length) return
@@ -157,8 +174,27 @@ export default function CashPage() {
     }
   }, [business.id, missing])
 
+  // Período corto: escucha en vivo (1 lectura por movimiento al abrir y 1 por cada cambio de cualquier dispositivo).
+  useEffect(() => {
+    if (!live) return
+    return watchMovementsByRange(
+      business.id,
+      from,
+      to,
+      (docs) => {
+        setLiveDocs(docs)
+        setLiveKey(`${from}_${to}`)
+        setError('')
+      },
+      () => {
+        setError('No se pudieron cargar los movimientos.')
+        setFailedKey(`${from}_${to}`)
+      }
+    )
+  }, [business.id, live, from, to, tick])
+
   // Escucha el aviso de cambios (1 lectura por cambio): el botón Actualizar aparece solo si otro dispositivo
-  // agregó o eliminó movimientos.
+  // agregó o eliminó movimientos (en períodos largos).
   useEffect(() => watchCashChanges(business.id, () => setOutdated(true)), [business.id])
 
   // Descarta lo guardado y vuelve a leer el período actual.
@@ -168,13 +204,16 @@ export default function CashPage() {
     setFailedKey(null)
     setError('')
     setOutdated(false)
+    setLiveKey(null)
+    setTick((t) => t + 1)
   }
 
   const barberOf = (m) => m.barberName || barbers.find((b) => b.id === m.barberId)?.name || ''
 
   const list = useMemo(
-    () => (valid && !loading ? all.filter((m) => m.date >= from && m.date <= to) : []),
-    [valid, loading, all, from, to]
+    () =>
+      valid && !loading ? (live ? liveDocs : all).filter((m) => m.date >= from && m.date <= to) : [],
+    [valid, loading, live, liveDocs, all, from, to]
   )
 
   const stats = useMemo(() => {
@@ -313,7 +352,7 @@ export default function CashPage() {
       )}
 
       {!valid && <div className={styles.error}>La fecha "Desde" es posterior a la fecha "Hasta".</div>}
-      {(outdated || error) && (
+      {((outdated && !live) || error) && (
         <div className={`${styles.banner} ${error ? styles.error : styles.notice}`}>
           <span>{error || 'Se registraron cambios en la caja desde otro dispositivo.'}</span>
           <Button onClick={refresh} disabled={loading}>
@@ -615,3 +654,4 @@ export default function CashPage() {
     </div>
   )
 }
+

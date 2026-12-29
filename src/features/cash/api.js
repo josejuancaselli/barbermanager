@@ -76,6 +76,20 @@ export function watchMovementsByDate(businessId, date, onData, onError) {
   )
 }
 
+// Escucha en vivo los movimientos entre dos fechas (ambas incluidas). Lectura inicial: una por movimiento;
+// después, una por cada movimiento agregado, modificado o eliminado. Devuelve la función para dejar de escuchar.
+// Cuidado: si el dispositivo pierde conexión más de 30 minutos, al volver se relee todo lo que devuelve.
+export function watchMovementsByRange(businessId, from, to, onData, onError) {
+  return onSnapshot(
+    query(movements(businessId), where('date', '>=', from), where('date', '<=', to)),
+    (snap) =>
+      onData(
+        snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))
+      ),
+    onError
+  )
+}
+
 // Movimientos entre dos fechas ('YYYY-MM-DD', ambas incluidas). Una lectura por movimiento.
 export async function listMovementsByRange(businessId, from, to) {
   const snap = await getDocs(

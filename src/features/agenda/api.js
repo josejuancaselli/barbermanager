@@ -74,8 +74,19 @@ export const createAppointment = (businessId, data) =>
 
 // Si el turno está completado y cambia su cliente, fecha, hora, servicio o barbero, los datos de cobro
 // (contadores e historial) se corrigen: salen del cliente anterior y entran en el nuevo (puede ser el mismo).
-export const updateAppointment = (businessId, id, data) =>
-  runTransaction(db, async (tx) => {
+// Si cambia el nombre del cliente de un turno cobrado, también se actualiza la copia del nombre en su ingreso
+// de Caja. Costo extra por edición: 1 lectura (la consulta de ingresos del turno; normalmente vacía o de 1).
+export async function updateAppointment(businessId, id, data) {
+  const movements =
+    'clientName' in data
+      ? await getDocs(
+        query(
+          collection(db, 'businesses', businessId, 'cash_movements'),
+          where('appointmentId', '==', id)
+        )
+      )
+      : null
+  await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref(businessId, id))
     const old = snap.exists() ? snap.data() : null
     const next = old ? { ...old, ...data } : null
@@ -101,7 +112,12 @@ export const updateAppointment = (businessId, id, data) =>
       flushClientStats(tx, from)
       if (to !== from) flushClientStats(tx, to)
     }
+    if (done && movements && (old.clientName || '') !== (data.clientName || '')) {
+      movements.docs.forEach((d) => tx.update(d.ref, { clientName: data.clientName || '' }))
+    }
   })
+}
+
 export const deleteAppointment = (businessId, id) => deleteDoc(ref(businessId, id))
 
 // Error que se lanza cuando el turno ya cambió de estado (por ejemplo, desde otro dispositivo).

@@ -32,7 +32,7 @@ export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
     // Historial: un documento por año (1 lectura), empezando por el año de la última visita. "Ver más"
     // trae años anteriores solo cuando hace falta. Los totales salen del cliente (0 lecturas).
     const hasVisits = client.visits > 0 && !!client.lastVisit
-    const key = `${client.id}|${client.lastVisit}|${client.visits}`
+        const key = `${client.id}|${client.updatedAt}`
     const firstYear = client.firstVisit ? yearOf(client.firstVisit) : null
 
     useEffect(() => {

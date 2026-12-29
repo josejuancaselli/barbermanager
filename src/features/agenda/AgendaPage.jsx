@@ -116,6 +116,10 @@ export default function AgendaPage() {
     }
   }
 
+  // El detalle muestra el turno de la lista en vivo: si otro dispositivo lo cambia se actualiza, y si lo elimina
+  // o cancela se cierra solo.
+  const detail = selected && !editing ? (items.find((i) => i.id === selected.id) ?? null) : null
+
   const closeSelected = () => {
     setSelected(null)
     setEditing(false)
@@ -155,7 +159,7 @@ export default function AgendaPage() {
 
   return (
     <div className={styles.page}>
-            <div className={styles.top}>
+      <div className={styles.top}>
         <h1 className={styles.title}>Agenda</h1>
         {dayBirthdays.length > 0 && (
           <div className={styles.bday} title={dayBirthdays.map((c) => c.name).join(', ')}>
@@ -325,16 +329,16 @@ export default function AgendaPage() {
         </Modal>
       )}
 
-      {selected && !editing && (
+      {detail && (
         <Modal title="Turno" onClose={closeSelected}>
           <AppointmentDetail
-            appointment={selected}
-            color={colorOf(selected.barberId)}
+            appointment={detail}
+            color={colorOf(detail.barberId)}
             onEdit={() => setEditing(true)}
-            onDelete={() => remove(selected)}
-            onStart={() => start(selected)}
+            onDelete={() => remove(detail)}
+            onStart={() => start(detail)}
             onCharge={() => {
-              setCharging(selected)
+              setCharging(detail)
               setSelected(null)
             }}
           />

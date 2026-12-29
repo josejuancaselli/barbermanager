@@ -289,6 +289,9 @@ export default function StatsPage() {
             <Icon name="calendar" size={16} />
             {dmy(from)} – {dmy(to)}
           </button>
+          <Button onClick={refresh} disabled={wait}>
+            <Icon name="clock" size={16} /> Actualizar
+          </Button>
           <Button onClick={exportCsv} disabled={wait || periodMoves.length === 0}>
             <Icon name="file" size={16} /> Exportar CSV
           </Button>
