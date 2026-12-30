@@ -9,7 +9,8 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { db } from '../../lib/firebase'
+import { auth, db } from '../../lib/firebase'
+import { mine, scope } from '../../lib/scope'
 import { stateChanged } from '../agenda/api'
 import { normalizeStatus } from '../agenda/status'
 import {
@@ -31,6 +32,12 @@ export const METHODS = [
 export const METHOD_LABEL = Object.fromEntries(METHODS.map((m) => [m.value, m.label]))
 
 const movements = (businessId) => collection(db, 'businesses', businessId, 'cash_movements')
+
+// Usuario que registra el movimiento (Caja lo muestra en la columna "Cargó")
+const author = () => ({
+  createdBy: auth.currentUser.uid,
+  createdByName: auth.currentUser.displayName ?? '',
+})
 
 // Aviso de cambios en la caja: todo alta o baja de movimientos actualiza, en el mismo lote, el documento
 // `settings/cashSync` (fecha + quién lo hizo). Caja lo escucha (1 lectura por cambio) para mostrar el botón
@@ -62,16 +69,21 @@ export function watchCashChanges(businessId, onOtherChange) {
 }
 
 export async function listMovementsByDate(businessId, date) {
-  const snap = await getDocs(query(movements(businessId), where('date', '==', date)))
+  const snap = await getDocs(query(movements(businessId), where('date', '==', date), ...mine()))
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
 // Escucha en vivo los movimientos de una fecha (los cobros y movimientos de cualquier dispositivo).
-// Devuelve la función para dejar de escuchar.
+// Devuelve la función para dejar de escuchar. El barbero recibe solo lo cobrado por sus turnos.
 export function watchMovementsByDate(businessId, date, onData, onError) {
   return onSnapshot(
-    query(movements(businessId), where('date', '==', date)),
-    (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    query(movements(businessId), where('date', '==', date), ...mine()),
+    (snap) =>
+      onData(
+        snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((m) => !scope.barberId || m.source === 'appointment')
+      ),
     onError
   )
 }
@@ -123,7 +135,7 @@ export async function deleteMovement(businessId, id, appointmentId = null) {
 
 // Movimiento manual (venta de gaseosa, pago a proveedor, etc.). Devuelve el movimiento guardado.
 export async function addMovement(businessId, data) {
-  const movement = { source: 'manual', appointmentId: null, barberId: null, ...data }
+  const movement = { source: 'manual', appointmentId: null, barberId: null, ...data, ...author() }
   const ref = doc(movements(businessId))
   const batch = writeBatch(db)
   batch.set(ref, { ...movement, createdAt: serverTimestamp() })
@@ -137,7 +149,9 @@ export async function addMovement(businessId, data) {
 // completado y tenía cliente, se resta una visita y lo cobrado del total del cliente. Lecturas: la consulta
 // (una por movimiento, normalmente 1) más el turno y el cliente.
 export async function deleteAppointmentWithCharge(businessId, appointmentId) {
-  const found = await getDocs(query(movements(businessId), where('appointmentId', '==', appointmentId)))
+  const found = await getDocs(
+    query(movements(businessId), where('appointmentId', '==', appointmentId), ...mine())
+  )
   const appointmentRef = doc(db, 'businesses', businessId, 'appointments', appointmentId)
   await runTransaction(db, async (tx) => {
     const snap = await tx.get(appointmentRef)
@@ -177,6 +191,7 @@ export async function chargeAppointment(businessId, appointment, { amount, metho
     barberName: appointment.barberName || '',
     clientName: appointment.clientName || '',
     date: toDateStr(new Date()),
+    ...author(),
   }
   const movementRef = doc(movements(businessId))
   const appointmentRef = doc(db, 'businesses', businessId, 'appointments', appointment.id)

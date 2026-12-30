@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { signOut } from 'firebase/auth'
 import { collection, doc, getDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import { auth, db } from '../lib/firebase'
+import { setScope } from '../lib/scope'
 import { touchQuietly } from '../features/settings/api'
 import { useAuth } from './AuthContext'
 
@@ -93,6 +94,7 @@ export function BusinessProvider({ children }) {
 
   const role = member ? 'barber' : 'owner'
   const barberId = member?.barberId ?? null
+    setScope(barberId)
 
   return (
     <BusinessContext.Provider value={{ business, role, barberId, revoked, loading, createBusiness, updateBusiness }}>

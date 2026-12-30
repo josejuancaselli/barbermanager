@@ -170,6 +170,12 @@
   pointer-events: none;
 }
 
+/* "Yo" (administrador): platinado, con texto oscuro */
+.completed[style*='#C3C9D5'],
+.completed[style*='#C3C9D5'] span {
+  color: #2b2940;
+}
+
 /* En celular hay una sola columna: el color del barbero va más marcado */
 @media (max-width: 720px) {
   .tinted {

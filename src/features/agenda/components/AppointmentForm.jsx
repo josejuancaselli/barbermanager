@@ -186,7 +186,7 @@ export default function AppointmentForm({
         startMin: start,
         endMin: end,
         barberId: b?.id ?? null,
-        barberName: b?.name ?? '',
+        barberName: b?.savedName ?? b?.name ?? '',
         clientId,
         clientName: name,
         clientPhone: client?.phone ?? (adding ? phone.trim() : ''),

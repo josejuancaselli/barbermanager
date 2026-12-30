@@ -24,7 +24,8 @@ function topService(counts = {}) {
 }
 
 export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
-    const { business } = useBusiness()
+    const { business, role } = useBusiness()
+    const canDelete = role === 'owner'
     const [data, setData] = useState({ key: null, items: [], next: null, failed: false })
     const [count, setCount] = useState(FIRST)
     const [busy, setBusy] = useState(false)
@@ -32,7 +33,7 @@ export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
     // Historial: un documento por año (1 lectura), empezando por el año de la última visita. "Ver más"
     // trae años anteriores solo cuando hace falta. Los totales salen del cliente (0 lecturas).
     const hasVisits = client.visits > 0 && !!client.lastVisit
-        const key = `${client.id}|${client.updatedAt}`
+    const key = `${client.id}|${client.updatedAt}`
     const firstYear = client.firstVisit ? yearOf(client.firstVisit) : null
 
     useEffect(() => {
@@ -116,9 +117,11 @@ export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
                         <Button onClick={onEdit}>
                             <Icon name="pencil" size={16} /> Editar
                         </Button>
-                        <Button danger onClick={onDelete}>
-                            <Icon name="trash" size={16} /> Eliminar
-                        </Button>
+                        {canDelete && (
+                            <Button danger onClick={onDelete}>
+                                <Icon name="trash" size={16} /> Eliminar
+                            </Button>
+                        )}
                     </div>
                 </div>
 
@@ -147,9 +150,11 @@ export default function ClientDetail({ client, onEdit, onDelete, onBack }) {
                     <Button onClick={onEdit}>
                         <Icon name="pencil" size={16} /> Editar datos
                     </Button>
-                    <Button danger onClick={onDelete}>
-                        <Icon name="trash" size={16} /> Eliminar
-                    </Button>
+                    {canDelete && (
+                        <Button danger onClick={onDelete}>
+                            <Icon name="trash" size={16} /> Eliminar
+                        </Button>
+                    )}
                 </section>
 
                 <section className={styles.history}>

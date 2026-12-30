@@ -42,20 +42,22 @@ export default function ServiceDetail({ service, onEdit, onDelete, onBack }) {
           <p className={styles.desc}>{service.description || 'Sin descripción.'}</p>
         </section>
 
-        <div className={styles.actions}>
-          <button type="button" className={styles.circle} onClick={onEdit} aria-label="Editar" title="Editar">
-            <Icon name="pencil" size={20} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.circle} ${styles.circleDanger}`}
-            onClick={onDelete}
-            aria-label="Eliminar"
-            title="Eliminar"
-          >
-            <Icon name="trash" size={20} />
-          </button>
-        </div>
+        {onEdit && (
+          <div className={styles.actions}>
+            <button type="button" className={styles.circle} onClick={onEdit} aria-label="Editar" title="Editar">
+              <Icon name="pencil" size={20} />
+            </button>
+            <button
+              type="button"
+              className={`${styles.circle} ${styles.circleDanger}`}
+              onClick={onDelete}
+              aria-label="Eliminar"
+              title="Eliminar"
+            >
+              <Icon name="trash" size={20} />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -231,3 +231,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* "Yo" (administrador): platinado, con texto oscuro */
+.i_completed[style*='#C3C9D5'],
+.i_completed[style*='#C3C9D5'] .sv,
+.item[style*='#C3C9D5'] .sv i {
+  color: #2b2940;
+}

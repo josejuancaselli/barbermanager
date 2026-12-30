@@ -14,7 +14,8 @@ import styles from './ServicesPage.module.css'
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function ServicesPage() {
-  const { business } = useBusiness()
+  const { business, role } = useBusiness()
+  const isOwner = role === 'owner'
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -123,17 +124,19 @@ export default function ServicesPage() {
                 )
               })}
 
-              <button
-                type="button"
-                className={styles.add}
-                style={{ '--i': Math.min(sorted.length, 8) }}
-                onClick={() => setEditing({})}
-              >
-                <span className={styles.addIco}>
-                  <Icon name="plus" size={20} />
-                </span>
-                Nuevo servicio
-              </button>
+              {isOwner && (
+                <button
+                  type="button"
+                  className={styles.add}
+                  style={{ '--i': Math.min(sorted.length, 8) }}
+                  onClick={() => setEditing({})}
+                >
+                  <span className={styles.addIco}>
+                    <Icon name="plus" size={20} />
+                  </span>
+                  Nuevo servicio
+                </button>
+              )}
             </div>
           )}
 
@@ -145,7 +148,7 @@ export default function ServicesPage() {
             {selected ? (
               <ServiceDetail
                 service={selected}
-                onEdit={() => setEditing(selected)}
+                onEdit={isOwner ? () => setEditing(selected) : undefined}
                 onDelete={() => {
                   setDeleteError('')
                   setConfirming(selected)

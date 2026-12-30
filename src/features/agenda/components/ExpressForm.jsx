@@ -77,7 +77,7 @@ export default function ExpressForm({ hours, barbers, barberId, onSaved, onCance
                 startMin: start,
                 endMin: start + duration,
                 barberId: b?.id ?? null,
-                barberName: b?.name ?? '',
+                barberName: b?.savedName ?? b?.name ?? '',
                 clientId: null,
                 clientName: '',
                 clientPhone: '',

@@ -54,7 +54,7 @@ const STATUS_CLASS = {
 }
 
 export default function DashboardPage() {
-  const { business } = useBusiness()
+  const { business, role, barberId } = useBusiness()
   const [items, setItems] = useState([])
   const [movements, setMovements] = useState([])
   const [stale, setStale] = useState([]) // turnos en curso de días anteriores sin cobrar
@@ -101,7 +101,7 @@ export default function DashboardPage() {
   // Una vez por día y por dispositivo: cancela los turnos agendados de días anteriores que nunca se
   // iniciaron (desde la última revisión, hasta SWEEP_DAYS atrás).
   useEffect(() => {
-    const storeKey = `bm:swept:${business.id}`
+    const storeKey = `bm:swept:${business.id}:${barberId ?? 'owner'}`
     let last = ''
     try {
       last = localStorage.getItem(storeKey) || ''
@@ -121,7 +121,7 @@ export default function DashboardPage() {
       .catch(() => {
         // se reintenta en la próxima carga
       })
-  }, [business.id, today])
+  }, [business.id, today, barberId])
 
   // Los turnos de hoy, los turnos en curso y los movimientos de hoy se escuchan en vivo: cualquier cambio
   // hecho desde otro dispositivo (iniciar, cobrar, cancelar, crear) aparece al instante.
@@ -423,7 +423,7 @@ export default function DashboardPage() {
       <section className={styles.quickActions}>
         <div><h2>Acciones rápidas</h2><p>Accedé a las tareas habituales</p></div>
         <Link to="/clientes"><Icon name="users" /><span><strong>Consultar clientes</strong><small>Buscar y ver clientes</small></span><Icon name="chevronRight" size={18} /></Link>
-        <Link to="/caja"><Icon name="dollar" /><span><strong>Consultar caja</strong><small>Ver movimientos</small></span><Icon name="chevronRight" size={18} /></Link>
+        {role === 'owner' && <Link to="/caja"><Icon name="dollar" /><span><strong>Consultar caja</strong><small>Ver movimientos</small></span><Icon name="chevronRight" size={18} /></Link>}
         <Link to="/agenda"><Icon name="calendar" /><span><strong>Ir a la agenda</strong><small>Turnos y horarios</small></span><Icon name="chevronRight" size={18} /></Link>
         <button type="button" onClick={openMovement}><Icon name="plus" /><span><strong>Ingreso</strong><small>Registrar un ingreso</small></span><Icon name="chevronRight" size={18} /></button>
       </section>
@@ -432,7 +432,7 @@ export default function DashboardPage() {
         <Modal title="Turno express" icon="bolt" sheet onClose={() => setModal(null)}>
           <ExpressForm
             hours={hours}
-            barbers={activeBarbers}
+            barbers={role === 'barber' ? activeBarbers.filter((b) => b.id === barberId) : activeBarbers}
             barberId={activeBarbers[0]?.id ?? null}
             onSaved={() => setModal(null)}
             onCancel={() => setModal(null)}

@@ -8,21 +8,23 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-
   where,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { mine } from '../../lib/scope'
 import { addVisit, flushClientStats, readClientStats, removeVisit, visitOf } from '../clients/stats'
 import { normalizeStatus } from './status'
 
 const col = (businessId) => collection(db, 'businesses', businessId, 'appointments')
 const ref = (businessId, id) => doc(db, 'businesses', businessId, 'appointments', id)
 
+// Un solo día se pide por igualdad: así la consulta del barbero no necesita índice compuesto.
+const dates = (from, to) =>
+  from === to ? [where('date', '==', from)] : [where('date', '>=', from), where('date', '<=', to)]
+
 export async function listByRange(businessId, from, to) {
-  const snap = await getDocs(
-    query(col(businessId), where('date', '>=', from), where('date', '<=', to))
-  )
+  const snap = await getDocs(query(col(businessId), ...dates(from, to), ...mine()))
   return snap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin)
@@ -82,7 +84,8 @@ export async function updateAppointment(businessId, id, data) {
       ? await getDocs(
         query(
           collection(db, 'businesses', businessId, 'cash_movements'),
-          where('appointmentId', '==', id)
+          where('appointmentId', '==', id),
+          ...mine()
         )
       )
       : null
@@ -143,7 +146,7 @@ export const cancelAppointment = (businessId, id) =>
 // Escucha en vivo los turnos entre dos fechas (ambas incluidas), ordenados por fecha y hora. Lo usa la Agenda.
 export function watchByRange(businessId, from, to, onData, onError) {
   return onSnapshot(
-    query(col(businessId), where('date', '>=', from), where('date', '<=', to)),
+    query(col(businessId), ...dates(from, to), ...mine()),
     (snap) =>
       onData(
         snap.docs
@@ -157,7 +160,7 @@ export function watchByRange(businessId, from, to, onData, onError) {
 // Escucha en vivo los turnos de una fecha: llama a `onData(lista)` en cada cambio (propio o de otro dispositivo). Devuelve la función para dejar de escuchar.
 export function watchByDate(businessId, date, onData, onError) {
   return onSnapshot(
-    query(col(businessId), where('date', '==', date)),
+    query(col(businessId), where('date', '==', date), ...mine()),
     (snap) =>
       onData(
         snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.startMin - b.startMin)
@@ -169,7 +172,7 @@ export function watchByDate(businessId, date, onData, onError) {
 // Escucha en vivo los turnos en curso de cualquier fecha (los de días anteriores quedan sin cobrar).
 export function watchInProgress(businessId, onData, onError) {
   return onSnapshot(
-    query(col(businessId), where('status', '==', 'in_progress')),
+    query(col(businessId), where('status', '==', 'in_progress'), ...mine()),
     (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
     onError
   )
@@ -178,7 +181,7 @@ export function watchInProgress(businessId, onData, onError) {
 // Turnos en curso de cualquier fecha (normalmente 0 a 3 documentos). Inicio los usa para detectar
 // los que quedaron sin cobrar de días anteriores.
 export async function listInProgress(businessId) {
-  const snap = await getDocs(query(col(businessId), where('status', '==', 'in_progress')))
+  const snap = await getDocs(query(col(businessId), where('status', '==', 'in_progress'), ...mine()))
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 

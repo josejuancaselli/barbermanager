@@ -208,7 +208,11 @@ export default function CashPage() {
     setTick((t) => t + 1)
   }
 
-  const barberOf = (m) => m.barberName || barbers.find((b) => b.id === m.barberId)?.name || ''
+  // Barbero = quien hizo el servicio (solo cobros de turnos)
+  const barberOf = (m) =>
+    m.source === 'appointment' ? m.barberName || barbers.find((b) => b.id === m.barberId)?.name || '' : ''
+  // Usuario que registró el movimiento (los anteriores a este dato no lo tienen)
+  const authorOf = (m) => (m.createdBy === business.ownerId ? 'Administrador' : (m.createdByName ?? ''))
 
   const list = useMemo(
     () =>
@@ -258,7 +262,7 @@ export default function CashPage() {
       .filter(
         (m) =>
           !q ||
-          norm(`${m.category} ${m.clientName ?? ''} ${barberOf(m)} ${m.note ?? ''}`).includes(q)
+          norm(`${m.category} ${m.clientName ?? ''} ${barberOf(m)} ${authorOf(m)} ${m.note ?? ''}`).includes(q)
       )
       .sort((a, b) => b.date.localeCompare(a.date) || ms(b) - ms(a))
     // barberOf depende de `barbers`
@@ -521,6 +525,7 @@ export default function CashPage() {
             <span className={styles.headCells}>
               <span>Cliente</span>
               <span>Barbero</span>
+              <span>Cargó</span>
               <span>Fecha</span>
               <span>Medio</span>
             </span>
@@ -548,12 +553,21 @@ export default function CashPage() {
                   <div className={styles.cells}>
                     {isMobile ? (
                       <span>
-                        {[detail, barberOf(m), whenOf(m), income && METHOD_LABEL[m.method]].filter(Boolean).join(' · ')}
+                        {[
+                          detail,
+                          barberOf(m),
+                          authorOf(m) && `Cargó: ${authorOf(m)}`,
+                          whenOf(m),
+                          income && METHOD_LABEL[m.method],
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     ) : (
                       <>
                         <span>{(income && m.clientName) || '—'}</span>
                         <span>{barberOf(m) || '—'}</span>
+                        <span>{authorOf(m) || '—'}</span>
                         <span>{whenOf(m)}</span>
                         <span>{(income && METHOD_LABEL[m.method]) || '—'}</span>
                       </>
@@ -654,4 +668,3 @@ export default function CashPage() {
     </div>
   )
 }
-

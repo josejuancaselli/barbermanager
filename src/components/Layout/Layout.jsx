@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useBusiness } from '../../context/BusinessContext'
 import { LOGOS } from '../../lib/logos'
 import Avatar from '../ui/Avatar'
 import Footer from '../Footer/Footer'
@@ -24,9 +25,9 @@ const ITEMS = [
   { to: '/agenda', label: 'Agenda', icon: 'agenda' },
   { to: '/clientes', label: 'Clientes', icon: 'clients' },
   { to: '/servicios', label: 'Servicios', icon: 'logo' },
-  { to: '/caja', label: 'Caja', icon: 'cash' },
-  { to: '/estadisticas', label: 'Estadísticas', icon: 'stats' },
-  { to: '/configuracion', label: 'Configuración', icon: 'settings' },
+  { to: '/caja', label: 'Caja', icon: 'cash', ownerOnly: true },
+  { to: '/estadisticas', label: 'Estadísticas', icon: 'stats', ownerOnly: true },
+  { to: '/configuracion', label: 'Configuración', icon: 'settings', ownerOnly: true },
   { to: '/soporte', label: 'Soporte', icon: 'support' },
 ]
 
@@ -41,7 +42,10 @@ export default function Layout() {
   const [menu, setMenu] = useState(false)
   const userRef = useRef(null)
   const { user, logout } = useAuth()
+  const { role } = useBusiness()
   const navigate = useNavigate()
+  const isOwner = role === 'owner'
+  const items = ITEMS.filter((i) => isOwner || !i.ownerOnly)
   const userName = user.displayName || user.email
 
   useEffect(() => {
@@ -74,11 +78,11 @@ export default function Layout() {
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
 
       <aside className={`side ${open ? 'open' : ''}`} onMouseLeave={() => setMenu(false)}>
-                <div className="brand">
+        <div className="brand">
           <img src={LOGOS.white} alt="Barber Manager" />
         </div>
         <nav>
-          {ITEMS.map(({ to, label, icon }) => (
+          {items.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>
               <Icon name={icon} />
               <span className="lbl">{label}</span>
@@ -89,10 +93,12 @@ export default function Layout() {
         <div className="user" ref={userRef}>
           {menu && (
             <div className="umenu" role="menu">
-              <button role="menuitem" onClick={goSettings}>
-                <Icon name="settings" />
-                Configuración
-              </button>
+              {isOwner && (
+                <button role="menuitem" onClick={goSettings}>
+                  <Icon name="settings" />
+                  Configuración
+                </button>
+              )}
               <button role="menuitem" onClick={logout}>
                 <Icon name="logout" />
                 Cerrar sesión

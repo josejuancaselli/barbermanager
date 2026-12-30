@@ -554,3 +554,10 @@
         max-width: 125px;
     }
 }
+
+/* Barbero: sin "Consultar caja" quedan 3 acciones */
+@media (min-width: 901px) {
+  .quickActions:not(:has(a[href='/caja'])) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

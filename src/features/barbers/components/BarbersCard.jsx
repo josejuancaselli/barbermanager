@@ -39,7 +39,7 @@ export default function BarbersCard() {
     let off = false
     listBarbers(business.id).then((b) => {
       if (!off) {
-        setBarbers(b.filter((x) => !x.deleted))
+        setBarbers(b.filter((x) => !x.deleted && !x.owner))
         setLoading(false)
       }
     })

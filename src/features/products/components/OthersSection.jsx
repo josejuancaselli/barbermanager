@@ -66,7 +66,8 @@ function ProductForm({ product, onSave, onCancel }) {
 // Bloque "Otros" al pie de Servicios: artículos que el negocio vende además de los servicios.
 // Inicio los usa como conceptos de ingreso en "Ingreso o egreso".
 export default function OthersSection() {
-  const { business } = useBusiness()
+  const { business, role } = useBusiness()
+  const isOwner = role === 'owner'
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -134,39 +135,43 @@ export default function OthersSection() {
               <strong>{p.name}</strong>
               <span>{formatMoney(p.price)}</span>
             </div>
-            <div className={styles.rowActions}>
-              <button
-                type="button"
-                className={styles.circle}
-                onClick={() => setEditing(p)}
-                aria-label={`Editar ${p.name}`}
-                title="Editar"
-              >
-                <Icon name="pencil" size={16} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.circle} ${styles.circleDanger}`}
-                onClick={() => {
-                  setActionError('')
-                  setConfirming(p)
-                }}
-                aria-label={`Eliminar ${p.name}`}
-                title="Eliminar"
-              >
-                <Icon name="trash" size={16} />
-              </button>
-            </div>
+            {isOwner && (
+              <div className={styles.rowActions}>
+                <button
+                  type="button"
+                  className={styles.circle}
+                  onClick={() => setEditing(p)}
+                  aria-label={`Editar ${p.name}`}
+                  title="Editar"
+                >
+                  <Icon name="pencil" size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.circle} ${styles.circleDanger}`}
+                  onClick={() => {
+                    setActionError('')
+                    setConfirming(p)
+                  }}
+                  aria-label={`Eliminar ${p.name}`}
+                  title="Eliminar"
+                >
+                  <Icon name="trash" size={16} />
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>
 
-      <button type="button" className={styles.add} onClick={() => setEditing({})} disabled={loadError}>
-        <span className={styles.addIco}>
-          <Icon name="plus" size={16} />
-        </span>
-        Nuevo artículo
-      </button>
+      {isOwner && (
+        <button type="button" className={styles.add} onClick={() => setEditing({})} disabled={loadError}>
+          <span className={styles.addIco}>
+            <Icon name="plus" size={16} />
+          </span>
+          Nuevo artículo
+        </button>
+      )}
 
       {editing && (
         <Modal
