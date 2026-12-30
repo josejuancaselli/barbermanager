@@ -21,17 +21,19 @@ const dateLabel = (s) => s.split('-').reverse().join('/')
 // - `showDate`: muestra el campo Fecha (Caja, para cargar movimientos de días anteriores).
 // - `initialType`: 'income' | 'expense'.
 // - `onTypeChange`: avisa al cambiar de pestaña (el título del modal sigue al tipo).
+// - `incomeOnly`: sin pestaña Egreso (Inicio). Los egresos se cargan solo en Caja.
 export default function QuickMovement({
   products = [],
   expenseCategories = [],
   services = [],
   showDate = false,
   initialType = 'income',
+  incomeOnly = false,
   onTypeChange,
   onSaved,
   onCancel,
 }) {
-  const { business } = useBusiness()
+  const { business, role, barberId } = useBusiness()
   const [type, setType] = useState(initialType)
   const [amount, setAmount] = useState('')
   const [choice, setChoice] = useState('') // clave del concepto elegido
@@ -93,6 +95,8 @@ export default function QuickMovement({
         method: type === 'income' ? method : '', // los egresos no llevan medio de pago
         note: note.trim(),
         date,
+        // Quién lo cargó: el barbero por su id (Caja muestra su nombre) o el administrador
+        ...(role === 'barber' ? { barberId } : type === 'income' && { barberName: 'Administrador' }),
       })
       onSaved(movement)
     } catch {
@@ -125,26 +129,28 @@ export default function QuickMovement({
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <div className={styles.seg} role="group" aria-label="Tipo de movimiento">
-        <button
-          type="button"
-          className={type === 'income' ? styles.on : ''}
-          aria-pressed={type === 'income'}
-          onClick={() => changeType('income')}
-        >
-          <Icon name="trendUp" size={18} />
-          Ingreso
-        </button>
-        <button
-          type="button"
-          className={type === 'expense' ? styles.on : ''}
-          aria-pressed={type === 'expense'}
-          onClick={() => changeType('expense')}
-        >
-          <Icon name="trendDown" size={18} />
-          Egreso
-        </button>
-      </div>
+      {!incomeOnly && (
+        <div className={styles.seg} role="group" aria-label="Tipo de movimiento">
+          <button
+            type="button"
+            className={type === 'income' ? styles.on : ''}
+            aria-pressed={type === 'income'}
+            onClick={() => changeType('income')}
+          >
+            <Icon name="trendUp" size={18} />
+            Ingreso
+          </button>
+          <button
+            type="button"
+            className={type === 'expense' ? styles.on : ''}
+            aria-pressed={type === 'expense'}
+            onClick={() => changeType('expense')}
+          >
+            <Icon name="trendDown" size={18} />
+            Egreso
+          </button>
+        </div>
+      )}
 
       <div className={styles.field}>
         <span className={styles.label}>Monto</span>

@@ -15,6 +15,8 @@ export function BusinessProvider({ children }) {
   const { user } = useAuth()
   const [business, setBusiness] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [member, setMember] = useState(null) // solo barberos: { role, barberId }
+  const [revoked, setRevoked] = useState(false)
 
   useEffect(() => {
     const read = () => getDoc(doc(db, 'users', user.uid))
@@ -31,8 +33,20 @@ export function BusinessProvider({ children }) {
         }
         const id = userSnap.data()?.businessId
         if (id) {
-          const snap = await getDoc(doc(db, 'businesses', id))
-          setBusiness({ id, ...snap.data() })
+          try {
+            const data = (await getDoc(doc(db, 'businesses', id))).data()
+            if (data?.ownerId === user.uid) setBusiness({ id, ...data })
+            else {
+              const snap = await getDoc(doc(db, 'businesses', id, 'members', user.uid))
+              if (snap.exists()) {
+                setMember(snap.data())
+                setBusiness({ id, ...data })
+              } else setRevoked(true)
+            }
+          } catch (e) {
+            if (e.code !== 'permission-denied' || userSnap.data().role !== 'barber') throw e
+            setRevoked(true)
+          }
         }
         setLoading(false)
       } catch {
@@ -77,8 +91,11 @@ export function BusinessProvider({ children }) {
     touchQuietly(business.id)
   }
 
+  const role = member ? 'barber' : 'owner'
+  const barberId = member?.barberId ?? null
+
   return (
-    <BusinessContext.Provider value={{ business, loading, createBusiness, updateBusiness }}>
+    <BusinessContext.Provider value={{ business, role, barberId, revoked, loading, createBusiness, updateBusiness }}>
       {children}
     </BusinessContext.Provider>
   )

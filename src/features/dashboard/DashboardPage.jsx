@@ -425,7 +425,7 @@ export default function DashboardPage() {
         <Link to="/clientes"><Icon name="users" /><span><strong>Consultar clientes</strong><small>Buscar y ver clientes</small></span><Icon name="chevronRight" size={18} /></Link>
         <Link to="/caja"><Icon name="dollar" /><span><strong>Consultar caja</strong><small>Ver movimientos</small></span><Icon name="chevronRight" size={18} /></Link>
         <Link to="/agenda"><Icon name="calendar" /><span><strong>Ir a la agenda</strong><small>Turnos y horarios</small></span><Icon name="chevronRight" size={18} /></Link>
-        <button type="button" onClick={openMovement}><Icon name="plus" /><span><strong>Ingreso o egreso</strong><small>Registrar un movimiento</small></span><Icon name="chevronRight" size={18} /></button>
+        <button type="button" onClick={openMovement}><Icon name="plus" /><span><strong>Ingreso</strong><small>Registrar un ingreso</small></span><Icon name="chevronRight" size={18} /></button>
       </section>
 
       {modal === 'express' && (
@@ -441,8 +441,9 @@ export default function DashboardPage() {
       )}
 
       {modal === 'movement' && (
-        <Modal title="Movimiento rápido" icon="dollar" badge sheet onClose={() => setModal(null)}>
+        <Modal title="Nuevo ingreso" icon="dollar" badge sheet onClose={() => setModal(null)}>
           <QuickMovement
+            incomeOnly
             products={products}
             expenseCategories={expenseCategories}
             onSaved={() => setModal(null)}

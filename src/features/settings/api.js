@@ -11,6 +11,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { removeAllAccess } from '../barbers/access'
 
 // Días de la semana, de lunes (0) a domingo (6).
 export const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
@@ -42,14 +43,14 @@ export const isOpenOn = (hours, dateStr) => hours?.days?.[dayIndex(dateStr)] !==
 export const touchSettings = (businessId) =>
   setDoc(metaRef(businessId), { changedAt: serverTimestamp() })
 
-export const touchQuietly = (businessId) => touchSettings(businessId).catch(() => {})
+export const touchQuietly = (businessId) => touchSettings(businessId).catch(() => { })
 
 // Escucha la fecha del último cambio (1 lectura al abrir y 1 por cada cambio). Devuelve la función para cortar.
 export function watchLastChange(businessId, onData) {
   return onSnapshot(
     metaRef(businessId),
     (snap) => onData(snap.data({ serverTimestamps: 'estimate' })?.changedAt?.toDate() ?? null),
-    () => {}
+    () => { }
   )
 }
 
@@ -76,9 +77,10 @@ const DATA = [
 // Elimina todos los datos del negocio, el negocio, su membresía y el documento del usuario.
 // Cuesta 1 lectura y 1 borrado por documento del negocio.
 export async function deleteBusinessData(businessId, userId) {
+  await removeAllAccess(businessId)
   for (const name of DATA) {
     const col = collection(db, 'businesses', businessId, name)
-    for (;;) {
+    for (; ;) {
       const snap = await getDocs(query(col, limit(400)))
       if (snap.empty) break
       const batch = writeBatch(db)

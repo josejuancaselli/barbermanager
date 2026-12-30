@@ -7,6 +7,7 @@ import { ClientsProvider } from './features/clients/ClientsContext'
 import Layout from './components/Layout/Layout'
 import AuthPage from './features/auth/AuthPage'
 import OnboardingPage from './features/business/OnboardingPage'
+import RevokedPage from './features/business/RevokedPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import AgendaPage from './features/agenda/AgendaPage'
 import ClientsPage from './features/clients/ClientsPage'
@@ -19,9 +20,10 @@ import PrivacyPage from './features/legal/PrivacyPage'
 import TermsPage from './features/legal/TermsPage'
 
 function Main() {
-  const { business, loading } = useBusiness()
+  const { business, revoked, loading } = useBusiness()
 
   if (loading) return <Loader />
+  if (revoked) return <RevokedPage />
   if (!business) return <OnboardingPage />
 
   return (
