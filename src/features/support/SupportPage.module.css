@@ -1,11 +1,44 @@
-.page h1 {
-  margin: 0 0 6px;
-  font-size: 1.5rem;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.titleIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
+  color: var(--accent);
+  box-shadow: var(--shadow-1);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--fs-xxl);
 }
 
 .lead {
-  margin: 0 0 24px;
+  margin: 5px 0 0;
   color: var(--muted);
+  font-size: var(--fs-s);
 }
 
 .cards {
@@ -24,13 +57,28 @@
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--shadow-1);
   color: var(--ink);
   text-decoration: none;
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease), border-color 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+}
+
+.card:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.card:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-2);
 }
 
 a.card:hover {
   border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .ico {
@@ -39,17 +87,32 @@ a.card:hover {
   width: 44px;
   height: 44px;
   margin-bottom: 8px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
+  color: var(--accent);
+  transition: transform 0.2s var(--ease);
+}
+
+a.card:hover .ico {
+  transform: scale(1.08);
 }
 
 .label {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--fs-s);
 }
 
 .card strong {
-  font-size: 1rem;
+  font-size: var(--fs-m);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .titleIcon {
+    display: none;
+  }
+
+  .header h1 {
+    font-size: var(--fs-xl);
+  }
 }

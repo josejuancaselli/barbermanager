@@ -1,11 +1,30 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: 20px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: 90ms;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-2);
 }
 
 .list {
@@ -27,8 +46,8 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: var(--panel);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
   color: var(--accent);
 }
 
@@ -46,7 +65,7 @@
 
 .text small {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .rowActions {
@@ -79,8 +98,8 @@
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 
 .input {
@@ -110,7 +129,7 @@
 .error {
   margin: 0;
   color: var(--danger);
-  font-size: 0.875rem;
+  font-size: var(--fs-s);
 }
 
 .icons {
@@ -152,5 +171,6 @@
 
   .rowActions button {
     flex: 1;
+    height: 44px;
   }
 }

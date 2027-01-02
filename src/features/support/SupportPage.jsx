@@ -5,8 +5,15 @@ import styles from './SupportPage.module.css'
 export default function SupportPage() {
   return (
     <div className={styles.page}>
-      <h1>Soporte</h1>
-      <p className={styles.lead}>¿Tenés una duda o algo no funciona? Escribinos o llamanos.</p>
+      <header className={styles.header}>
+        <span className={styles.titleIcon}>
+          <Icon name="support" size={26} />
+        </span>
+        <div>
+          <h1>Soporte</h1>
+          <p className={styles.lead}>¿Tenés una duda o algo no funciona? Escribinos o llamanos.</p>
+        </div>
+      </header>
 
       <div className={styles.cards}>
         <a className={styles.card} href={`mailto:${SUPPORT.email}`}>

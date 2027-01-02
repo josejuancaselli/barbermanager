@@ -1,11 +1,30 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: 20px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: 60ms;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-2);
 }
 
 .list {
@@ -30,13 +49,14 @@
   flex: none;
   border-radius: 50%;
   color: #fff;
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
   font-weight: 600;
 }
 
 .name {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: var(--ink);
 }
@@ -45,7 +65,7 @@
 .off {
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -84,7 +104,7 @@
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--fs-s);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -97,13 +117,13 @@
 .empty {
   margin: 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .hint {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .addBottom {
@@ -114,7 +134,7 @@
   display: block;
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -132,6 +152,22 @@
 }
 
 @media (max-width: 720px) {
+  /* Si no entra, el estado y los botones bajan a otra línea */
+  .row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .name {
+    flex-basis: 140px;
+  }
+
+  .iconBtn {
+    width: 44px;
+    height: 44px;
+  }
+
   .addTop {
     display: none;
   }

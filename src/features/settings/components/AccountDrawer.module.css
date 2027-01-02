@@ -66,7 +66,7 @@
 
 .titleRow h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--fs-l);
 }
 
 .badge {
@@ -74,14 +74,14 @@
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
 .head p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .body {
@@ -109,9 +109,10 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), #8a6df0);
   color: #fff;
-  font-size: 1.5rem;
+  box-shadow: var(--shadow-accent);
+  font-size: var(--fs-xl);
   font-weight: 600;
 }
 
@@ -138,7 +139,7 @@
 }
 
 .who > strong {
-  font-size: 1.05rem;
+  font-size: var(--fs-m);
 }
 
 .mail {
@@ -146,7 +147,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
   overflow-wrap: anywhere;
 }
 
@@ -160,7 +161,7 @@
 
 .muted {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .editBtn {
@@ -188,7 +189,7 @@
   gap: 8px;
   margin: 0;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -203,6 +204,7 @@
   border: 1px solid var(--panel-line);
   border-radius: 16px;
   background: linear-gradient(165deg, var(--panel), var(--surface) 80%);
+  box-shadow: var(--shadow-1);
 }
 
 .planTop {
@@ -214,7 +216,7 @@
 
 .planTop strong {
   margin-right: auto;
-  font-size: 0.95rem;
+  font-size: var(--fs-m);
   white-space: nowrap;
 }
 
@@ -227,7 +229,7 @@
   background: #e6f6ee;
   color: #16845a;
   white-space: nowrap;
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -249,14 +251,14 @@
 
 .planMid b {
   font-family: var(--font-head);
-  font-size: 1.15rem;
+  font-size: var(--fs-l);
 }
 
 .planMid span,
 .card,
 .usage {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .card {
@@ -299,7 +301,7 @@
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-s);
   text-align: left;
   cursor: pointer;
 }
@@ -309,7 +311,18 @@
 }
 
 .item > svg:first-child {
-  color: var(--muted);
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
+  color: var(--accent);
+  transition: transform 0.2s var(--ease);
+}
+
+.item:hover > svg:first-child {
+  transform: scale(1.08);
 }
 
 .item > span {
@@ -319,12 +332,12 @@
 .item small {
   display: block;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .item em {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
   font-style: normal;
 }
 
@@ -339,8 +352,8 @@
   background: none;
   color: var(--danger);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--fs-s);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -356,7 +369,7 @@
   padding: 14px 20px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .nameForm,
@@ -380,7 +393,7 @@
 
 .danger p {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
   line-height: 1.45;
 }
 
@@ -389,8 +402,8 @@
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 
 .input {
@@ -417,7 +430,7 @@
 .error {
   margin: 0;
   color: var(--danger);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .note {
@@ -426,10 +439,21 @@
   border-radius: 10px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .close:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+@media (max-width: 720px) {
+  .close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .editBtn {
+    height: 44px;
+  }
 }

@@ -10,7 +10,12 @@
   display: grid;
   place-items: center;
   flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
   color: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 .titles {
@@ -20,13 +25,13 @@
 
 .titles h2 {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--fs-m);
 }
 
 .titles p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-s);
 }
 
 .actions {

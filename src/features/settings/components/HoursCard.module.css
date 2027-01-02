@@ -1,9 +1,28 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .card {
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: 20px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: 30ms;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-2);
 }
 
 .row {
@@ -17,8 +36,8 @@
   flex-direction: column;
   gap: 6px;
   color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 
 .days {
@@ -44,7 +63,7 @@
   background: #fff;
   color: var(--muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -62,14 +81,14 @@
 
 .range {
   color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 
 .hint,
 .error {
   margin: 12px 0 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .hint {
@@ -78,4 +97,23 @@
 
 .error {
   color: var(--danger);
+}
+
+@media (max-width: 720px) {
+  .chips {
+    width: 100%;
+  }
+
+  .day {
+    flex: 1;
+    width: auto;
+    height: 44px;
+  }
+}
+
+/* En pantallas muy angostas la hora no entra en dos columnas */
+@media (max-width: 360px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
 }

@@ -63,9 +63,14 @@ export default function SettingsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1>Configuración</h1>
-          <p className={styles.sub}>Gestión de negocio, barberos, horarios y categorías de gastos</p>
+        <div className={styles.titleBox}>
+          <span className={styles.titleIcon}>
+            <Icon name="settings" size={26} />
+          </span>
+          <div>
+            <h1>Configuración</h1>
+            <p className={styles.sub}>Gestión de negocio, barberos, horarios y categorías de gastos</p>
+          </div>
         </div>
         <div className={styles.headRight}>
           <div className={styles.saved}>
