@@ -23,6 +23,7 @@ import {
   watchCashChanges,
   watchMovementsByRange,
 } from './api'
+import MovementDetail from './components/MovementDetail'
 import QuickMovement from './components/QuickMovement'
 import styles from './CashPage.module.css'
 
@@ -123,6 +124,7 @@ export default function CashPage() {
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [modal, setModal] = useState(null) // 'income' | 'expense' | null
+  const [selectedId, setSelectedId] = useState(null) // movimiento abierto en el detalle
   const [confirming, setConfirming] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -275,6 +277,9 @@ export default function CashPage() {
     return d && toDateStr(d) === m.date ? `${dm(m.date)} ${pad(d.getHours())}:${pad(d.getMinutes())}` : dm(m.date)
   }
 
+  // Sale de la lista en vivo: si otro dispositivo lo elimina, el detalle se cierra solo.
+  const selected = list.find((m) => m.id === selectedId)
+
   const onSaved = (movement) => {
     setAll((l) => mergeById(l, [{ ...movement, createdAt: new Date() }]))
     setModal(null)
@@ -310,6 +315,9 @@ export default function CashPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
+        <span className={styles.titleIcon}>
+          <Icon name="dollar" size={26} />
+        </span>
         <div>
           <h1>Caja</h1>
           <p className={styles.sub}>Ingresos, egresos y movimientos de tu negocio</p>
@@ -530,7 +538,7 @@ export default function CashPage() {
               <span>Medio</span>
             </span>
             <span className={styles.right}>Monto</span>
-            <span />
+
           </div>
 
           {loading ? (
@@ -540,29 +548,18 @@ export default function CashPage() {
           ) : (
             rows.slice(0, limit).map((m) => {
               const income = m.type === 'income'
-              const detail = m.clientName || m.note || ''
               return (
-                <div className={styles.row} key={m.id}>
+                <button type="button" className={styles.row} key={m.id} onClick={() => setSelectedId(m.id)}>
                   <span className={`${styles.ico} ${income ? styles.up : styles.down}`}>
                     {income ? '+' : '−'}
                   </span>
-                  <div className={styles.concept}>
+                  <span className={styles.concept}>
                     <strong>{m.category || 'Sin concepto'}</strong>
                     {m.note && !isMobile && <small>{m.note}</small>}
-                  </div>
-                  <div className={styles.cells}>
+                  </span>
+                  <span className={styles.cells}>
                     {isMobile ? (
-                      <span>
-                        {[
-                          detail,
-                          barberOf(m),
-                          authorOf(m) && `Cargó: ${authorOf(m)}`,
-                          whenOf(m),
-                          income && METHOD_LABEL[m.method],
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
+                      <span>{[income && m.clientName, whenOf(m)].filter(Boolean).join(' · ')}</span>
                     ) : (
                       <>
                         <span>{(income && m.clientName) || '—'}</span>
@@ -572,23 +569,12 @@ export default function CashPage() {
                         <span>{(income && METHOD_LABEL[m.method]) || '—'}</span>
                       </>
                     )}
-                  </div>
+                  </span>
                   <strong className={`${styles.amount} ${income ? styles.positive : styles.negative}`}>
                     {income ? '+' : '-'}
                     {formatMoney(m.amount || 0)}
                   </strong>
-                  <button
-                    type="button"
-                    className={styles.del}
-                    aria-label="Eliminar movimiento"
-                    onClick={() => {
-                      setDeleteError('')
-                      setConfirming(m)
-                    }}
-                  >
-                    <Icon name="trash" size={18} />
-                  </button>
-                </div>
+                </button>
               )
             })
           )}
@@ -643,6 +629,28 @@ export default function CashPage() {
             expenseCategories={expenseCategories}
             onSaved={onSaved}
             onCancel={() => setModal(null)}
+          />
+        </Modal>
+      )}
+
+      {selected && (
+        <Modal
+          title={selected.type === 'income' ? 'Ingreso' : 'Egreso'}
+          icon={selected.type === 'income' ? 'trendUp' : 'trendDown'}
+          badge
+          sheet
+          onClose={() => setSelectedId(null)}
+        >
+          <MovementDetail
+            movement={selected}
+            barber={barberOf(selected)}
+            author={authorOf(selected)}
+            date={whenOf(selected).replace(dm(selected.date), dmy(selected.date))}
+            onDelete={() => {
+              setSelectedId(null)
+              setDeleteError('')
+              setConfirming(selected)
+            }}
           />
         </Modal>
       )}

@@ -75,7 +75,7 @@ export default function ClientsPage() {
   const seenWeek = clients.filter((c) => c.lastVisit && c.lastVisit >= weekFrom).length
   const withVisits = clients.filter((c) => c.visits > 0)
   const visitsSum = withVisits.reduce((sum, c) => sum + c.visits, 0)
-  
+
   const dash = (value) => (loading ? '—' : value)
 
   const kpis = [
@@ -87,15 +87,18 @@ export default function ClientsPage() {
       value: dash(withVisits.length ? (visitsSum / withVisits.length).toFixed(1).replace('.', ',') : '—'),
       label: 'Visitas promedio',
     },
-    
+
   ]
 
   return (
     <>
       <div className={styles.top}>
-        <div>
-          <h1>Clientes</h1>
-          <p className={styles.sub}>Gestioná la información de tus clientes</p>
+        <div className={styles.titleWrap}>
+          <span className={styles.titleIcon}><Icon name="users" size={26} /></span>
+          <div>
+            <h1>Clientes</h1>
+            <p className={styles.sub}>Gestioná la información de tus clientes</p>
+          </div>
         </div>
         <Button primary onClick={() => setEditing({})}>
           <Icon name="plus" size={18} /> Nuevo cliente
@@ -103,7 +106,7 @@ export default function ClientsPage() {
       </div>
 
       <div className={styles.bar}>
-                <SearchBox
+        <SearchBox
           value={search}
           onChange={setSearch}
           placeholder="Buscar por nombre o teléfono..."
