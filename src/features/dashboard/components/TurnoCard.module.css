@@ -117,3 +117,29 @@
   color: var(--ink);
   font-size: 0.875rem;
 }
+
+/* ===== Estilo Servicios ===== */
+.card {
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-2);
+}
+
+
+/* Escala de letra */
+.who strong {
+  font-size: var(--fs-l);
+}
+
+.who span,
+.info li,
+.confirm p {
+  font-size: var(--fs-s);
+}
+
+.tag {
+  font-size: var(--fs-xs);
+}

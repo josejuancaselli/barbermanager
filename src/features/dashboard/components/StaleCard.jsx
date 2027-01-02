@@ -58,7 +58,7 @@ export default function StaleCard({ items, today, busyId, onCharge, onCancel }) 
                   <Button danger onClick={() => setConfirmId(a.id)} disabled={busy}>
                     Cancelar
                   </Button>
-                  <Button primary onClick={() => onCharge(a)} disabled={busy}>
+                  <Button onClick={() => onCharge(a)} disabled={busy}>
                     <Icon name="dollar" size={16} />
                     Cobrar
                   </Button>

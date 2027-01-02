@@ -238,3 +238,104 @@
 .item[style*='#C3C9D5'] .sv i {
   color: #2b2940;
 }
+
+
+/* ===== Estilo Servicios ===== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.week {
+  padding: 2px 2px 14px;
+}
+
+.day {
+  animation: rise 0.45s var(--ease) backwards;
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.day:not(.today) {
+  box-shadow: var(--shadow-1);
+}
+
+.day:not(.today):hover {
+  box-shadow: var(--shadow-2);
+}
+
+.day:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.day:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.day:nth-child(4) {
+  animation-delay: 90ms;
+}
+
+.day:nth-child(5) {
+  animation-delay: 120ms;
+}
+
+.day:nth-child(6) {
+  animation-delay: 150ms;
+}
+
+.day:nth-child(7) {
+  animation-delay: 180ms;
+}
+
+.head span,
+.head small,
+.item,
+.sv i,
+.tag,
+.more,
+.bday {
+  font-size: var(--fs-xs);
+}
+
+.item strong {
+  font-size: var(--fs-s);
+}
+
+.head b {
+  font-size: var(--fs-l);
+}
+
+.item {
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background 0.2s;
+}
+
+.item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+
+/* Completado: relleno más oscuro para que se lea la letra blanca */
+.i_completed,
+.i_completed:hover {
+  background: color-mix(in srgb, var(--bc) 75%, #000);
+}
+
+.i_completed .sv i {
+  color: color-mix(in srgb, var(--bc) 75%, #000);
+}
+
+.i_completed[style*='#C3C9D5'],
+.i_completed[style*='#C3C9D5']:hover {
+  background: var(--bc);
+}

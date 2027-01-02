@@ -161,8 +161,11 @@ export default function AgendaPage() {
 
   return (
     <div className={styles.page}>
-            <div className={styles.top}>
-        <h1 className={styles.title}>Agenda</h1>
+      <div className={styles.top}>
+        <div className={styles.titleWrap}>
+          <span className={styles.titleIcon}><Icon name="calendar" size={26} /></span>
+          <h1 className={styles.title}>Agenda</h1>
+        </div>
         {dayBirthdays.length > 0 && (
           <div className={styles.bday} title={dayBirthdays.map((c) => c.name).join(', ')}>
             <Icon name="gift" size={16} />

@@ -85,3 +85,44 @@
     font-size: 0.85rem;
     text-align: center;
 }
+
+
+/* Escala de letra */
+.head h2 {
+  font-size: var(--fs-m);
+}
+
+.head p,
+.who strong,
+.list b {
+  font-size: var(--fs-s);
+}
+
+.who small {
+  font-size: var(--fs-xs);
+}
+
+/* ===== Estilo Servicios ===== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card {
+  box-shadow: var(--shadow-1);
+  transition:
+    box-shadow 0.2s var(--ease),
+    border-color 0.2s;
+  animation: rise 0.45s var(--ease) 180ms backwards;
+}
+
+.card:hover {
+  border-color: var(--accent-soft);
+  box-shadow: var(--shadow-2);
+}

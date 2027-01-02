@@ -255,7 +255,7 @@ export default function DashboardPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>CENTRO DE OPERACIONES</p>
+                    <span className={styles.titleIcon}><Icon name="home" size={26} /></span>
           <h1>Inicio</h1>
           <p className={styles.date}>{dateLabel(new Date())}</p>
         </div>

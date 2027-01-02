@@ -182,3 +182,66 @@
     background-color: color-mix(in srgb, var(--bc) 10%, #fff);
   }
 }
+
+
+/* ===== Estilo Servicios ===== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.grid {
+  box-shadow: var(--shadow-1);
+  transition:
+    opacity 0.15s,
+    box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+}
+
+.grid:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.hour,
+.block span,
+.compact {
+  font-size: var(--fs-xs);
+}
+
+.head,
+.block {
+  font-size: var(--fs-s);
+}
+
+.block.compact {
+  font-size: var(--fs-xs);
+}
+
+.block {
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.block:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+
+/* Completado: relleno más oscuro para que se lea la letra blanca */
+.completed {
+  background: color-mix(in srgb, var(--bc) 75%, #000);
+}
+
+.completed[style*='#C3C9D5'] {
+  background: var(--bc);
+}

@@ -26,4 +26,10 @@
   --radius-lg: 16px;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-head: 'Space Grotesk', sans-serif;
+    --fs-xs: 0.75rem; /* 12px */
+  --fs-s: 0.875rem; /* 14px */
+  --fs-m: 1rem; /* 16px */
+  --fs-l: 1.125rem; /* 18px */
+  --fs-xl: 1.5rem; /* 24px */
+  --fs-xxl: 2rem; /* 32px */
 }
