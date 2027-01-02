@@ -1,3 +1,15 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .page {
   display: flex;
   flex-direction: column;
@@ -12,6 +24,26 @@
   gap: 14px 20px;
 }
 
+.titleBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.titleIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--panel), var(--accent-soft));
+  color: var(--accent);
+  box-shadow: var(--shadow-1);
+}
+
 .titleRow {
   display: flex;
   flex-wrap: wrap;
@@ -21,7 +53,7 @@
 
 .header h1 {
   margin: 0;
-  font-size: 1.65rem;
+  font-size: var(--fs-xxl);
 }
 
 .badge {
@@ -32,7 +64,7 @@
   border-radius: 20px;
   background: #e6f6ee;
   color: #16734e;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -46,7 +78,7 @@
 .sub {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-s);
 }
 
 .controls {
@@ -72,8 +104,9 @@
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 0.84rem;
+  font-size: var(--fs-s);
   cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
 
 .chips button:hover {
@@ -85,21 +118,26 @@
   background: var(--accent);
   color: #fff;
   font-weight: 600;
+  box-shadow: var(--shadow-accent);
 }
 
 .rangeBtn {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
+  height: 48px;
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 0.84rem;
+  font-size: var(--fs-s);
   cursor: pointer;
+}
+
+.rangeBtn:hover {
+  border-color: var(--accent);
 }
 
 .rangeBtn.on {
@@ -119,7 +157,7 @@
   border-radius: 9px;
   background: #fff0f0;
   color: var(--danger);
-  font-size: 0.82rem;
+  font-size: var(--fs-s);
 }
 
 .banner {
@@ -150,22 +188,23 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
   background: linear-gradient(135deg, var(--panel), var(--accent-soft));
   color: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 .blockHead h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--fs-l);
 }
 
 .blockHead p {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-s);
 }
 
 .twoCols {
@@ -186,8 +225,26 @@
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: 20px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+}
+
+.panel:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.panel:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.panel:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.panel:nth-child(4) {
+  animation-delay: 90ms;
 }
 
 /* Tarjetas de fondo suave para dar ritmo al conjunto */
@@ -233,13 +290,13 @@
 
 .panelHead h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-m);
 }
 
 .panelHead p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .empty {
@@ -282,7 +339,16 @@
 
   .chips button {
     flex: 1;
+    height: 44px;
     padding: 0 6px;
+  }
+
+  .titleIcon {
+    display: none;
+  }
+
+  .header h1 {
+    font-size: var(--fs-xl);
   }
 }
 
@@ -301,8 +367,34 @@
   padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: 20px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease);
+  animation: rise 0.45s var(--ease) backwards;
+}
+
+.kpi:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.kpi:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.kpi:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.kpi:nth-child(4) {
+  animation-delay: 90ms;
+}
+
+.kpi:nth-child(5) {
+  animation-delay: 120ms;
+}
+
+.kpi:nth-child(6) {
+  animation-delay: 150ms;
 }
 
 .kpiLabel {
@@ -310,20 +402,20 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-s);
 }
 
 .kpi strong {
   overflow: hidden;
   font-family: var(--font-head);
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .kpi small {
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .kpi strong.pos {

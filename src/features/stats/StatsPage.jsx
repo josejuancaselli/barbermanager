@@ -255,16 +255,21 @@ export default function StatsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <div className={styles.titleRow}>
-            <h1>Estadísticas</h1>
-            {loadedAt && !loading && (
-              <span className={styles.badge}>
-                <i /> Actualizado hoy {pad(loadedAt.getHours())}:{pad(loadedAt.getMinutes())}
-              </span>
-            )}
+        <div className={styles.titleBox}>
+          <span className={styles.titleIcon}>
+            <Icon name="trendUp" size={26} />
+          </span>
+          <div>
+            <div className={styles.titleRow}>
+              <h1>Estadísticas</h1>
+              {loadedAt && !loading && (
+                <span className={styles.badge}>
+                  <i /> Actualizado hoy {pad(loadedAt.getHours())}:{pad(loadedAt.getMinutes())}
+                </span>
+              )}
+            </div>
+            <p className={styles.sub}>Análisis de ingresos, barberos, servicios y horarios</p>
           </div>
-          <p className={styles.sub}>Análisis de ingresos, barberos, servicios y horarios</p>
         </div>
         <div className={styles.controls}>
           <div className={styles.chips} role="group" aria-label="Período">

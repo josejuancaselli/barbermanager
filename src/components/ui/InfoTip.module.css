@@ -15,7 +15,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -47,7 +47,7 @@
   backdrop-filter: blur(6px);
   box-shadow: 0 8px 22px rgba(90, 58, 0, 0.18);
   color: var(--warn-ink);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   line-height: 1.4;
   text-align: left;

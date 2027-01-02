@@ -4,7 +4,7 @@
   gap: 6px 16px;
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .legend span {
@@ -44,7 +44,7 @@
   left: -46px;
   width: 40px;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
   text-align: right;
 }
 
@@ -103,7 +103,7 @@
   background: var(--surface);
   box-shadow: 0 6px 18px rgba(27, 26, 46, 0.14);
   color: var(--ink);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -136,7 +136,7 @@
   flex: 1;
   min-width: 0;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
   text-align: center;
   white-space: nowrap;
 }
@@ -175,7 +175,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.82rem;
+  font-size: var(--fs-s);
 }
 
 .donutLegend li {
@@ -194,7 +194,7 @@
 .donutLegend small {
   grid-column: 2 / 4;
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
 }
 
 /* Radar */
@@ -218,7 +218,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .table th {
@@ -250,7 +250,7 @@
 .note {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
 }
 
 /* Cruce servicio × barbero */
@@ -268,7 +268,7 @@
   gap: 6px;
   min-width: 0;
   overflow: hidden;
-  font-size: 0.82rem;
+  font-size: var(--fs-s);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -292,7 +292,7 @@
 }
 
 .crossTotal {
-  font-size: 0.82rem;
+  font-size: var(--fs-s);
   text-align: right;
   white-space: nowrap;
 }
@@ -309,7 +309,7 @@
 
 .heatHour {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
   text-align: center;
 }
 
@@ -317,7 +317,7 @@
   display: flex;
   align-items: center;
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
 }
 
 .cell {
@@ -337,7 +337,7 @@
   gap: 8px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
 }
 
 .heatLegend i {
@@ -360,7 +360,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 6px;
-  font-size: 0.84rem;
+  font-size: var(--fs-s);
 }
 
 .rankName {
@@ -378,7 +378,7 @@
 
 .rankVal small {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
 }
 
 .rankTrack {
@@ -406,5 +406,10 @@
   .crossTotal {
     grid-column: 2;
     text-align: left;
+  }
+
+    .rankTop {
+    flex-wrap: wrap;
+    gap: 2px 12px;
   }
 }
